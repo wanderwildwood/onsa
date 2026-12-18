@@ -106,12 +106,15 @@ data class Instrument(
     /** Get readable representation of all strings (e.g. "A#4 - C5 - G5")
      * @param context Context for obtaining string resources.
      * @param notePrintOptions How to print notes.
+     * @param separator What stands between two notes. A list row gives [NOTES_SEPARATOR_IN_LISTS]:
+     *   with the dashes, a six-string tuning lost its last note off the end of the row.
      */
     fun getStringsString(
         context: Context,
         notePrintOptions: NotePrintOptions2,
         fontSize: TextUnit,
-        fontWeight: FontWeight? = null
+        fontWeight: FontWeight? = null,
+        separator: String = " - "
         ): AnnotatedString {
         return if (isChromatic) {
             buildAnnotatedString { append(context.getString(R.string.chromatic)) }
@@ -128,7 +131,7 @@ data class Instrument(
                     ))
 
                 for (i in 1 until strings.size) {
-                    append(" - ")
+                    append(separator)
                     append(strings[i].asAnnotatedString(
                         notePrintOptions,
                         fontSize,
@@ -147,6 +150,9 @@ data class Instrument(
 
     companion object {
         const val NO_STABLE_ID = Long.MAX_VALUE
+
+        /** Between two notes in a list row: a wide space, so six notes fit where five did. */
+        const val NOTES_SEPARATOR_IN_LISTS = "\u2002"
 
         /**
          * Ids for instrument rows, far below the predefined tunings' small negative ids and

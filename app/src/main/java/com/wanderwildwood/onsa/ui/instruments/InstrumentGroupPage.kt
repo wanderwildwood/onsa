@@ -1,5 +1,6 @@
 package com.wanderwildwood.onsa.ui.instruments
 
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -150,18 +151,27 @@ fun InstrumentGroupPage(
                                 context = context,
                                 notePrintOptions = notePrintOptions,
                                 fontSize = style.fontSize,
-                                fontWeight = style.fontWeight
+                                fontWeight = style.fontWeight,
+                                separator = Instrument.NOTES_SEPARATOR_IN_LISTS
                             )
                         }
-                        // The warning comes first: the line is cut at its end, and of the two it
-                        // is the notes that can be read off the tuner afterwards.
+                        // The warning comes first. Six sharp notes, or the warning and six notes,
+                        // are wider than the row: those take a second line, so nothing is cut.
                         val warning = stringResource(R.string.tuning_needs_lighter_strings)
                         val line = remember(stringsString, tuning, warning) {
-                            if (tuning.needsLighterStrings())
+                            val whole = if (tuning.needsLighterStrings())
                                 buildAnnotatedString { append(warning); append(stringsString) }
                             else stringsString
+                            // A note carries a zero-width or a hair space before its octave,
+                            // and a line may break there: in a list the break belongs between
+                            // two notes. Each stand-in is one character, so the styles still fit.
+                            AnnotatedString(
+                                whole.text.replace('\u200B', '\u2060').replace('\u200A', '\u202F'),
+                                whole.spanStyles,
+                                whole.paragraphStyles
+                            )
                         }
-                        TextMMD(line, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        TextMMD(line, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     },
                     icon = {
                         Icon(

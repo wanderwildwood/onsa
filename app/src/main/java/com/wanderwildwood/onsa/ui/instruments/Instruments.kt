@@ -289,7 +289,8 @@ fun Instruments(
                                 context = context,
                                 notePrintOptions = notePrintOptions,
                                 fontSize = style.fontSize,
-                                fontWeight = style.fontWeight
+                                fontWeight = style.fontWeight,
+                                separator = Instrument.NOTES_SEPARATOR_IN_LISTS
                             )
                         }
                         TextMMD(
