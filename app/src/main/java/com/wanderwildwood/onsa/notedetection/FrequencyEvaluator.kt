@@ -78,6 +78,9 @@ class FrequencyEvaluator(
 
     private var lastTime = 0
 
+    /** The room's own level. At Sensitivity 100 it is not asked: that setting hears everything. */
+    private val roomFloor = RoomFloor()
+
     fun evaluate(
         frequencyCollectionResults: FrequencyDetectionCollectedResults?,
         userDefinedNote: MusicalNote?
@@ -92,9 +95,18 @@ class FrequencyEvaluator(
 //            Log.v("Tuner", "FrequencyEvaluator.evaluate: noise = ${it.noise}, maxNoise=$maxNoise, f=${it.frequency}")
             val requiredEnergyLevel = 100 - sensitivity - 0.0001f // minus a very small number, to make sure, that a level of 0 always enables evaluation for sensitivity 100
 //            Log.v("Tuner", "FrequencyEvaluator.evaluate: energy = ${it.harmonicEnergyAbsolute} signalLevel = ${transformEnergyToLevelFrom0To100(it.harmonicEnergyAbsolute)}, required = $requiredEnergyLevel")
+            // The whole frame's energy: the harmonics' energy over the share they hold of it.
+            val frameEnergy = if (it.harmonicEnergyContentRelative > 0f)
+                it.harmonicEnergyAbsolute / it.harmonicEnergyContentRelative
+            else
+                0f
+            val clearOfTheRoom = roomFloor.hears(frameEnergy, frequencyDetectionTimeStep * dt)
+                    || sensitivity >= 100f
+            MicInput.logFrame(frameEnergy, it.noise, it.harmonicEnergyContentRelative, it.frequency, roomFloor.floor)
             if (it.noise < maxNoise
                 && it.harmonicEnergyContentRelative >= minHarmonicEnergyContent
                 && transformEnergyToLevelFrom0To100(it.harmonicEnergyAbsolute) >= requiredEnergyLevel
+                && clearOfTheRoom
                 ) {
                 smoothedFrequency = smoother(it.frequency)
 

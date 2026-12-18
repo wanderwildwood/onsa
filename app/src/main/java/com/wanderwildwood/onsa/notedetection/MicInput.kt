@@ -64,6 +64,22 @@ object MicInput {
         Log.i(TAG, "heard=%.2f Hz".format(hz))
     }
 
+    private val frames = ArrayList<String>()
+
+    /** A debug build's log of every analysed frame: its energy in dB, its noise, the
+     * share of its energy in the harmonics, its pitch, and the room floor; one line a second. */
+    fun logFrame(energy: Float, noise: Float, harmonicShare: Float, hz: Float, floorDb: Float) {
+        if (!BuildConfig.DEBUG) return
+        synchronized(frames) {
+            frames.add("%.0f/%.2f/%.2f/%.0f/%.0f".format(
+                10f * kotlin.math.log10(energy.coerceAtLeast(1e-12f)), noise, harmonicShare, hz, floorDb))
+            if (frames.size >= 10) {
+                Log.i(TAG, "frames dB/noise/share/Hz/floor " + frames.joinToString(" "))
+                frames.clear()
+            }
+        }
+    }
+
     /** A debug build's log of the note the phone starts to sound. */
     fun logTone(hz: Float) {
         if (BuildConfig.DEBUG) Log.i(TAG, "tone=%.2f Hz".format(hz))
