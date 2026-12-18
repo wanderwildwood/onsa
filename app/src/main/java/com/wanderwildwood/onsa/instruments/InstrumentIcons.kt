@@ -39,7 +39,9 @@ enum class InstrumentIcon(
     setar(R.drawable.ic_setar),
     kamancheh(R.drawable.ic_kamancheh),
     piano(R.drawable.ic_piano),
-    banjo(R.drawable.ic_banjo)
+    banjo(R.drawable.ic_banjo),
+    mandolin(R.drawable.ic_mandolin),
+    lap_steel(R.drawable.ic_lap_steel)
 }
 
 fun String.toInstrumentIcon(): InstrumentIcon {

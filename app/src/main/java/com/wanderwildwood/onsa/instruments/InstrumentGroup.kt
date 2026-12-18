@@ -30,9 +30,8 @@ enum class InstrumentGroup(
     cello(R.string.cello_cgda, InstrumentIcon.cello),
     double_bass(R.string.double_bass_eadg, InstrumentIcon.double_bass),
     banjo(R.string.instrument_banjo, InstrumentIcon.banjo),
-    // Neither has a drawing of its own yet: each borrows the nearest shape there is.
-    mandolin(R.string.instrument_mandolin, InstrumentIcon.ukulele),
-    lap_steel(R.string.instrument_lap_steel, InstrumentIcon.eguitar)
+    mandolin(R.string.instrument_mandolin, InstrumentIcon.mandolin),
+    lap_steel(R.string.instrument_lap_steel, InstrumentIcon.lap_steel)
 }
 
 /** The group a saved name stands for, or null for one this version does not know. */

@@ -1,0 +1,9 @@
+<vector android:height="24dp" android:viewportHeight="50"
+    android:viewportWidth="50" android:width="24dp" xmlns:android="http://schemas.android.com/apk/res/android"
+    android:tint="?attr/colorControlNormal">
+    <!-- Drawn upright, then leaned the way the other instruments lean: head to the top left. -->
+    <group android:pivotX="25" android:pivotY="25" android:rotation="-45">
+        <path android:fillColor="#000000" android:fillType="evenOdd"
+            android:pathData="M20.6,1.5 L29.4,1.5 L29.4,9.5 L20.6,9.5 Z M18.4,2.6 h2 v1.5 h-2 Z M18.4,5 h2 v1.5 h-2 Z M18.4,7.4 h2 v1.5 h-2 Z M29.6,2.6 h2 v1.5 h-2 Z M29.6,5 h2 v1.5 h-2 Z M29.6,7.4 h2 v1.5 h-2 Z M21.4,9.5 L28.6,9.5 L28.6,27 C28.6,29.5 34.5,30 34.5,34 L34.5,45.5 Q34.5,48.5 31.5,48.5 L18.5,48.5 Q15.5,48.5 15.5,45.5 L15.5,34 C15.5,30 21.4,29.5 21.4,27 Z M21.4,13.4 h7.2 v1 h-7.2 Z M21.4,18 h7.2 v1 h-7.2 Z M21.4,22.6 h7.2 v1 h-7.2 Z M19.5,34.5 h11 v2.8 h-11 Z M20,41.5 h10 v1.5 h-10 Z"/>
+    </group>
+</vector>

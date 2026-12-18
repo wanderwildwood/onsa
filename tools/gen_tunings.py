@@ -104,7 +104,7 @@ NEW = {
     ],
 }
 ICON = {"guitar": "guitar", "bass": "bass", "ukulele": "ukulele", "violin": "violin",
-        "double_bass": "double_bass", "banjo": "banjo", "mandolin": "ukulele", "lap_steel": "eguitar"}
+        "double_bass": "double_bass", "banjo": "banjo", "mandolin": "mandolin", "lap_steel": "lap_steel"}
 
 # The guitar's families, by saved name, existing tunings among them.
 FAMILIES = [
