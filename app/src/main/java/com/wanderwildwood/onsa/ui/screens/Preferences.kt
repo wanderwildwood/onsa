@@ -58,6 +58,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalResources
 import com.wanderwildwood.onsa.ui.theme.rememberArmedFlag
+import com.wanderwildwood.onsa.notenames.ReadInKey
 
 @Composable
 fun Preferences(
@@ -67,6 +68,7 @@ fun Preferences(
     onAppearanceClicked: () -> Unit = {},
     onReferenceFrequencyClicked: () -> Unit = {},
     onNotationClicked: () -> Unit = {},
+    onReadInKeyClicked: () -> Unit = {},
     onTemperamentClicked: () -> Unit = {},
     onWindowingFunctionClicked: () -> Unit = {},
     onStretchTuningClicked: () -> Unit = {},
@@ -226,6 +228,14 @@ fun Preferences(
                         TextMMD(summary)
                     },
                     modifier = Modifier.clickable { onNotationClicked() }
+                )
+            }
+            item {
+                val readInKey by pref.readInKey.collectAsStateWithLifecycle()
+                SimplePreference(
+                    name = stringResource(id = R.string.read_in_key),
+                    supporting = { TextMMD(stringResource(ReadInKey.of(readInKey).choiceResource)) },
+                    modifier = Modifier.clickable { onReadInKeyClicked() }
                 )
             }
             item {

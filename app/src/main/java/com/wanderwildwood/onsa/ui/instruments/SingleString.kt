@@ -76,6 +76,7 @@ fun SingleString(
     stringLineWidth: Dp = 2.dp,
     labelSize: DpSize = DpSize.Unspecified,
     fontSize: TextUnit = TextUnit.Unspecified,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit = {}
 ) {
     val colorResolved = if (color == Color.Unspecified) MaterialTheme.colorScheme.inverseSurface else color
@@ -110,7 +111,8 @@ fun SingleString(
                 },
                 modifier = if (labelSize == DpSize.Unspecified) Modifier else Modifier.size(labelSize),
                 color = colorResolved,
-                onClick = onClick
+                onClick = onClick,
+                onLongClick = onLongClick
             )
         },
          modifier = modifier // .background(Color.Gray.copy(alpha=0.5f))

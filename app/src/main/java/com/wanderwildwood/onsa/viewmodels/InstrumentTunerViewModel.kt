@@ -18,6 +18,12 @@
 */
 package com.wanderwildwood.onsa.viewmodels
 
+import com.wanderwildwood.onsa.tone.TonePlayer
+import kotlinx.coroutines.Dispatchers
+import com.wanderwildwood.onsa.notenames.ReadInKey
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -64,6 +70,9 @@ class InstrumentTunerViewModel @Inject constructor (
     override val musicalScale: StateFlow<MusicalScale2> get() = temperaments.musicalScale
     override val notePrintOptions: StateFlow<NotePrintOptions2> get() = pref.notePrintOptions
     override val toleranceInCents: StateFlow<Int> get() = pref.toleranceInCents
+    override val readInKey: StateFlow<ReadInKey> = pref.readInKey
+        .map { ReadInKey.of(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ReadInKey.of(pref.readInKey.value))
 
     private var autodetectedTargetNote = musicalScale.value.referenceNote
     private var currentSmoothedFrequency = musicalScale.value.referenceFrequency
@@ -121,6 +130,45 @@ class InstrumentTunerViewModel @Inject constructor (
         // frequencyEvaluator callback
         resetTuningState(null)
         showNow()
+    }
+
+    // The note to tune against by ear. The mic is off while it sounds, or the tuner would only
+    // hear the phone; it comes back when the tone stops, if the screen still wants it.
+    private val tone = TonePlayer()
+    private var tunerWanted = false
+    private var toneRun = 0
+
+    override var soundingNote by mutableStateOf<MusicalNote?>(null)
+        private set
+
+    override fun onStringLongClicked(key: Int, note: MusicalNote) {
+        val scale = musicalScale.value
+        val index = scale.getNoteIndex2(note)
+        if (index == Int.MAX_VALUE) return
+        tuner.disconnect()
+        soundingNote = note
+        val mine = ++toneRun
+        tone.start(scale.getNoteFrequency(index)) {
+            // From the audio thread, when the note has ended by itself or been stopped.
+            viewModelScope.launch(Dispatchers.Main) { if (mine == toneRun) toneEnded() }
+        }
+    }
+
+    override fun stopTone() {
+        if (soundingNote == null) return
+        tone.stop()
+        toneEnded()
+    }
+
+    private fun toneEnded() {
+        toneRun++
+        soundingNote = null
+        if (tunerWanted) tuner.connect()
+    }
+
+    override fun onCleared() {
+        tone.stop()
+        super.onCleared()
     }
 
     override fun onClearFixedTargetClicked() {
@@ -185,7 +233,9 @@ class InstrumentTunerViewModel @Inject constructor (
         }
     }
     override fun startTuner() {
-        tuner.connect()
+        tunerWanted = true
+        // Not while the phone itself is sounding a note; [toneEnded] connects it then.
+        if (soundingNote == null) tuner.connect()
         if (shownClock?.isActive != true) {
             shownClock = viewModelScope.launch {
                 while (isActive) {
@@ -198,6 +248,9 @@ class InstrumentTunerViewModel @Inject constructor (
         }
     }
     override fun stopTuner() {
+        tunerWanted = false
+        // Leaving the screen ends the tone with it: nothing else would say it is still sounding.
+        if (soundingNote != null) { tone.stop(); toneRun++; soundingNote = null }
         tuner.disconnect()
         shownClock?.cancel()
         shownClock = null

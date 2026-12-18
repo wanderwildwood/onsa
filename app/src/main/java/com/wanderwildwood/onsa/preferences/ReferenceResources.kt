@@ -223,6 +223,13 @@ class PreferenceResources @Inject constructor(
         waveWriterDurationInSecondsPref.set(waveWriterDurationInSeconds)
     }
 
+    // The key the chromatic tuner names notes in, as semitones up to the written note.
+    private val readInKeyPref = createPreference("read_in_key", 0)
+    val readInKey = readInKeyPref.asStateFlow()
+    fun writeReadInKey(semitones: Int) {
+        readInKeyPref.set(semitones)
+    }
+
     fun resetAllSettings() {
         resetAllPreferences()
     }

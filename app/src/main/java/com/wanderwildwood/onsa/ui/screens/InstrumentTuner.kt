@@ -18,6 +18,9 @@
 */
 package com.wanderwildwood.onsa.ui.screens
 
+import com.wanderwildwood.onsa.ui.tuning.ToneSounding
+import com.wanderwildwood.onsa.notenames.ReadInKey
+import com.wanderwildwood.onsa.notenames.writtenNote
 import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -82,10 +85,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+private val CONCERT_PITCH = MutableStateFlow(ReadInKey.C)
+
 interface InstrumentTunerData {
     val musicalScale: StateFlow<MusicalScale2>
     val notePrintOptions: StateFlow<NotePrintOptions2>
     val toleranceInCents: StateFlow<Int>
+
+    /** The key the chromatic readout names notes in; concert pitch unless set. */
+    val readInKey: StateFlow<ReadInKey> get() = CONCERT_PITCH
 
     val instrument: StateFlow<Instrument>
 
@@ -94,6 +102,12 @@ interface InstrumentTunerData {
     val selectedNoteKey: Int?
     val stringsState: StringsState
     fun onStringClicked(key: Int, note: MusicalNote)
+
+    /** The note the phone is sounding to tune against, or null; the tuner does not listen meanwhile. */
+    val soundingNote: MusicalNote? get() = null
+    /** A string's label held down: sound its note until [stopTone] or a minute has gone. */
+    fun onStringLongClicked(key: Int, note: MusicalNote) {}
+    fun stopTone() {}
     //val onStringClicked: (key: Int, note: MusicalNote) -> (Unit)
 
     // Data specific to history plot
@@ -289,6 +303,7 @@ fun InstrumentTunerPortrait(
                     else
                         tunerPlotStyle.plotWindowOutline,
                     state = data.stringsState,
+                    onStringLongClicked = { key, note -> data.onStringLongClicked(key, note) },
                     onStringClicked = { key, note -> data.onStringClicked(key, note) }
                 )
             }
@@ -312,9 +327,30 @@ fun InstrumentTunerPortrait(
             }
 
             // The readout or the graph in the same place, never both; a tap on either switches.
-            if (!showGraph) {
+            // While the phone sounds a note to tune against, that note is there instead.
+            val sounding = data.soundingNote
+            if (sounding != null) {
+                ToneSounding(
+                    note = sounding,
+                    notePrintOptions = notePrintOptionsAsState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(0.6f)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { data.stopTone() }
+                        .padding(start = tunerPlotStyle.margin, end = tunerPlotStyle.margin, bottom = tunerPlotStyle.margin)
+                )
+            } else if (!showGraph) {
+                val readInKey by data.readInKey.collectAsStateWithLifecycle()
+                // Only the chromatic tuner transposes: a string is tuned to what it sounds.
+                val written = if (instrumentAsState.isChromatic)
+                    musicalScaleAsState.writtenNote(data.targetNote, readInKey) else null
                 TuningReadout(
-                    targetNote = data.targetNote,
+                    targetNote = written ?: data.targetNote,
+                    soundingNote = if (written != null) data.targetNote else null,
+                    keyName = if (written != null) stringResource(readInKey.nameResource) else null,
                     cents = data.shownCents,
                     tuningState = data.tuningState,
                     toleranceInCents = toleranceInCentsAsState,
@@ -425,9 +461,28 @@ fun InstrumentTunerLandscape(
         // As in the approved sketch: what the pitch is doing on the left, the note and
         // the strings on the right, each with its note names on its right-hand side.
         Column(modifier = Modifier.weight(0.5f)) {
-            if (!showGraph) {
+            val sounding = data.soundingNote
+            if (sounding != null) {
+                ToneSounding(
+                    note = sounding,
+                    notePrintOptions = notePrintOptionsAsState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { data.stopTone() }
+                )
+            } else if (!showGraph) {
+                val readInKey by data.readInKey.collectAsStateWithLifecycle()
+                // Only the chromatic tuner transposes: a string is tuned to what it sounds.
+                val written = if (instrumentAsState.isChromatic)
+                    musicalScaleAsState.writtenNote(data.targetNote, readInKey) else null
                 TuningReadout(
-                    targetNote = data.targetNote,
+                    targetNote = written ?: data.targetNote,
+                    soundingNote = if (written != null) data.targetNote else null,
+                    keyName = if (written != null) stringResource(readInKey.nameResource) else null,
                     cents = data.shownCents,
                     tuningState = data.tuningState,
                     toleranceInCents = toleranceInCentsAsState,
@@ -547,6 +602,7 @@ fun InstrumentTunerLandscape(
                 else
                     tunerPlotStyle.plotWindowOutline,
                 state = data.stringsState,
+                onStringLongClicked = { key, note -> data.onStringLongClicked(key, note) },
                 onStringClicked = { key, note -> data.onStringClicked(key, note) }
             )
 

@@ -18,6 +18,8 @@
 */
 package com.wanderwildwood.onsa.navigation
 
+import com.wanderwildwood.onsa.notenames.ReadInKey
+import com.wanderwildwood.onsa.ui.preferences.ReadInKeyDialog
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +59,7 @@ fun NavGraphBuilder.preferenceGraph(
                     )
                 },
                 onNotationClicked = { controller.navigate(NotationDialogRoute) },
+                onReadInKeyClicked = { controller.navigate(ReadInKeyDialogRoute) },
                 onTemperamentClicked = { controller.navigate(TemperamentDialogRoute) },
                 onWindowingFunctionClicked = { controller.navigate(WindowingFunctionDialogRoute) },
                 onStretchTuningClicked = {controller.navigate(StretchTuningOverviewRoute) },
@@ -77,6 +80,17 @@ fun NavGraphBuilder.preferenceGraph(
                         notationType = notation, octaveNotation = octaveNotation,
                     )
                     preferences.writeNotePrintOptions(newNotePrintOptions)
+                    controller.navigateUp()
+                },
+                onDismiss = { controller.navigateUp() }
+            )
+        }
+        plainDialog<ReadInKeyDialogRoute> {
+            val readInKey by preferences.readInKey.collectAsStateWithLifecycle()
+            ReadInKeyDialog(
+                initialKey = ReadInKey.of(readInKey),
+                onKeyChanged = {
+                    preferences.writeReadInKey(it.semitones)
                     controller.navigateUp()
                 },
                 onDismiss = { controller.navigateUp() }
@@ -105,6 +119,9 @@ fun NavGraphBuilder.preferenceGraph(
 data object PreferencesGraphRoute
 @Serializable
 data object PreferencesRoute
+@Serializable
+data object ReadInKeyDialogRoute
+
 @Serializable
 data object NotationDialogRoute
 @Serializable

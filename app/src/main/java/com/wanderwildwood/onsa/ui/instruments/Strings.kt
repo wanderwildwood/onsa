@@ -343,6 +343,8 @@ fun Strings(
     outerLabelPadding: Dp = 4.dp,
     outline: PlotWindowOutline = PlotWindowOutline(),
     state: StringsState = remember { StringsState(0) },
+    /** A string's label held down: the tuner sounds its note. Null where nothing does. */
+    onStringLongClicked: ((key: Int, note: MusicalNote) -> Unit)? = null,
     onStringClicked: (key: Int, note: MusicalNote) -> Unit = { _, _ -> }
 ) {
     val scope = rememberCoroutineScope()
@@ -564,6 +566,7 @@ fun Strings(
                         labelSize = labelSize,
                         color = stringColor,
                         contentColor = onStringColor,
+                        onLongClick = onStringLongClicked?.let { held -> { held(key, note) } },
                         onClick = { onStringClicked(key, note) }
                     )
                 }

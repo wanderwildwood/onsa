@@ -27,6 +27,10 @@ import com.wanderwildwood.onsa.notedetection.TuningState
 import com.wanderwildwood.onsa.notenames.MusicalNote
 import com.wanderwildwood.onsa.ui.notes.Note
 import com.wanderwildwood.onsa.ui.notes.NotePrintOptions2
+import com.wanderwildwood.onsa.ui.notes.asAnnotatedString
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.buildAnnotatedString
 import kotlin.math.abs
 
 /** How far the cents scale reaches each side of the center. */
@@ -45,7 +49,9 @@ fun TuningReadout(
     tuningState: TuningState,
     toleranceInCents: Int,
     notePrintOptions: NotePrintOptions2,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    soundingNote: MusicalNote? = null,
+    keyName: String? = null
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
     val faint = MaterialTheme.colorScheme.outline
@@ -70,6 +76,21 @@ fun TuningReadout(
                 fontWeight = FontWeight.Bold,
                 color = color
             )
+            // A transposing instrument: [targetNote] is the written note, and what it sounds
+            // is said under it, so nobody takes the big letter for concert pitch.
+            if (soundingNote != null && keyName != null) {
+                val resources = LocalResources.current
+                val smallSize = lineSize * 0.8f
+                val sounds = remember(soundingNote, keyName, notePrintOptions, smallSize, resources) {
+                    buildAnnotatedString {
+                        append(resources.getString(R.string.readout_written_in, keyName))
+                        append(soundingNote.asAnnotatedString(
+                            notePrintOptions, smallSize, null, withOctave = true, resources = resources
+                        ))
+                    }
+                }
+                TextMMD(text = sounds, fontSize = smallSize, color = color)
+            }
             TextMMD(
                 text = readoutLine(cents, inTune),
                 fontSize = lineSize,

@@ -18,6 +18,8 @@
 */
 package com.wanderwildwood.onsa.ui.common
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -45,19 +47,27 @@ import com.wanderwildwood.onsa.ui.theme.TunerTheme
  * @param color Background color.
  * @param onClick Callback for click on the label.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Label(
     content: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
 ) {
     Surface(
         modifier = modifier
             .clip(MaterialTheme.shapes.extraSmall)
             .then(
                 // Only a label that does something is a touch target.
-                if (onClick != null) Modifier.clickable(
+                if (onClick != null && onLongClick != null) Modifier.combinedClickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(),
+                    enabled = true,
+                    onLongClick = onLongClick,
+                    onClick = onClick
+                ) else if (onClick != null) Modifier.clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = ripple(),
                     enabled = true,
