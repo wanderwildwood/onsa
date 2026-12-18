@@ -22,12 +22,13 @@ import kotlin.math.sqrt
  * string; the raw source skips it. The idea is from Slow Pixels' Tuner for the Light Phone III
  * (MIT).
  *
- * The raw source is NOT the default yet. Measured on a Kompakt on 18 Dec 2026, in a quiet
- * room: the raw source opens, and reads about 15 dB lower than the ordinary one (-78 against
- * -64 dBFS). The tuner drops anything under a fixed level (the Sensitivity setting), so raw as
- * it stands would make it harder of hearing there. Until both have been compared on a played
- * note, a release build opens the ordinary mic exactly as before, and a debug build opens the
- * raw one only when asked ([SOURCE_NAME]); a phone that cannot give it falls back.
+ * The raw source is NOT used. Measured on a Kompakt on 18 Dec 2026, the phone sounding its
+ * own note at half volume and listening: both sources read every note to the hundredth of a
+ * hertz (E2, D3, G3, E4), and the raw one was only quieter, the more so the lower the note
+ * (E4 -33 against -21 dBFS, D3 -41 against -21; a quiet room -80 against -65). The tuner
+ * drops anything under a fixed level (the Sensitivity setting), so raw would make it harder
+ * of hearing for nothing gained. A release build opens the ordinary mic exactly as before; a
+ * debug build opens the raw one only when asked ([SOURCE_NAME]), for the next phone.
  *
  * A debug build can also be fed a file in place of the mic, for an emulator, which has none
  * worth the name: raw mono 16-bit little-endian sound at the tuner's sample rate, in the
@@ -39,6 +40,34 @@ object MicInput {
 
     /** In a debug build, a file of this name holding "raw" asks for the raw source first, to compare the two. */
     const val SOURCE_NAME = "mic-source"
+
+    /**
+     * In a debug build, a file of this name keeps the mic open while the phone sounds a note,
+     * so one phone can check its own tone and compare its two mic sources on a played note.
+     */
+    const val LISTEN_TO_TONE_NAME = "tone-keeps-mic"
+
+    /** True in a debug build where a file called [name] sits in the app's files folder. */
+    fun debugFlag(name: String): Boolean {
+        if (!BuildConfig.DEBUG) return false
+        return try { filesDir?.let { File(it, name).isFile } ?: false } catch (_: Exception) { false }
+    }
+
+    @Volatile private var lastHeardLog = 0L
+
+    /** A debug build's log of the pitch the tuner settled on, at most twice a second. */
+    fun logHeard(hz: Float) {
+        if (!BuildConfig.DEBUG) return
+        val now = System.nanoTime()
+        if (now - lastHeardLog < 500_000_000L) return
+        lastHeardLog = now
+        Log.i(TAG, "heard=%.2f Hz".format(hz))
+    }
+
+    /** A debug build's log of the note the phone starts to sound. */
+    fun logTone(hz: Float) {
+        if (BuildConfig.DEBUG) Log.i(TAG, "tone=%.2f Hz".format(hz))
+    }
 
     /** The app's files folder; set once at start, and only read in a debug build. */
     @Volatile var filesDir: File? = null

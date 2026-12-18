@@ -18,6 +18,7 @@
 */
 package com.wanderwildwood.onsa.viewmodels
 
+import com.wanderwildwood.onsa.notedetection.MicInput
 import com.wanderwildwood.onsa.tone.TonePlayer
 import kotlinx.coroutines.Dispatchers
 import com.wanderwildwood.onsa.notenames.ReadInKey
@@ -145,9 +146,10 @@ class InstrumentTunerViewModel @Inject constructor (
         val scale = musicalScale.value
         val index = scale.getNoteIndex2(note)
         if (index == Int.MAX_VALUE) return
-        tuner.disconnect()
+        if (!MicInput.debugFlag(MicInput.LISTEN_TO_TONE_NAME)) tuner.disconnect()
         soundingNote = note
         val mine = ++toneRun
+        MicInput.logTone(scale.getNoteFrequency(index))
         tone.start(scale.getNoteFrequency(index)) {
             // From the audio thread, when the note has ended by itself or been stopped.
             viewModelScope.launch(Dispatchers.Main) { if (mine == toneRun) toneEnded() }
@@ -188,6 +190,7 @@ class InstrumentTunerViewModel @Inject constructor (
 
             override fun onFrequencyEvaluated(result: FrequencyEvaluationResult) {
                 if (result.smoothedFrequency > 0f) {
+                    MicInput.logHeard(result.smoothedFrequency)
                     pitchHistoryState.record(result.smoothedFrequency)
                     currentSmoothedFrequency = result.smoothedFrequency
 
