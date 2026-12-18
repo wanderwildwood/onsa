@@ -18,6 +18,15 @@
 */
 package com.wanderwildwood.onsa.ui.instruments
 
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.wanderwildwood.onsa.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -61,6 +70,7 @@ import kotlin.math.roundToInt
  * @param notePrintOptions Defines how to print the notes.
  * @param labelSize Size of note label. If DpSize.Unspecified it will be set according to its content.
  * @param fontSize Font size for label text.
+ * @param tuned True puts a small tick in the label's corner: this string was last heard in tune.
  * @param onClick Callback, when the note label is clicked.
  */
 @Composable
@@ -76,10 +86,13 @@ fun SingleString(
     stringLineWidth: Dp = 2.dp,
     labelSize: DpSize = DpSize.Unspecified,
     fontSize: TextUnit = TextUnit.Unspecified,
+    tuned: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit = {}
 ) {
     val colorResolved = if (color == Color.Unspecified) MaterialTheme.colorScheme.inverseSurface else color
+    val tickColor = if (contentColor == Color.Unspecified) MaterialTheme.colorScheme.inverseOnSurface else contentColor
+    val tunedWords = stringResource(R.string.string_tuned)
     // The marker used to slide to its fret. It steps there instead: one repaint, not thirty.
     val xAnimated: Float = (positionIndex + 0.5f) / numPositions
 
@@ -109,7 +122,28 @@ fun SingleString(
                          color = contentColor
                     )
                 },
-                modifier = if (labelSize == DpSize.Unspecified) Modifier else Modifier.size(labelSize),
+                modifier = (if (labelSize == DpSize.Unspecified) Modifier else Modifier.size(labelSize))
+                    .then(
+                        // Drawn over the label's corner, so a tick never moves or resizes a note.
+                        if (tuned) Modifier
+                            .semantics { stateDescription = tunedWords }
+                            .drawWithContent {
+                                drawContent()
+                                val w = size.height * 0.2f
+                                val x = size.width - w - size.height * 0.07f
+                                val y = size.height * 0.93f
+                                val tick = Path().apply {
+                                    moveTo(x, y - w * 0.45f)
+                                    lineTo(x + w * 0.36f, y)
+                                    lineTo(x + w, y - w * 0.85f)
+                                }
+                                drawPath(
+                                    tick, tickColor,
+                                    style = Stroke(width = size.height * 0.045f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                                )
+                            }
+                        else Modifier
+                    ),
                 color = colorResolved,
                 onClick = onClick,
                 onLongClick = onLongClick

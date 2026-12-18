@@ -1,5 +1,6 @@
 package com.wanderwildwood.onsa.ui.tuning
 
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,7 +41,9 @@ private const val SCALE_CENTS = 50
  * The reading in large type, for a phone on a music stand: the note aimed at, how many cents
  * off it is and which way to turn, and a scale from -50 to +50 cents with a dot where the
  * pitch sits. It grows to fill the space it is given. When the string dies away the last
- * reading stays, grayed, so it can still be read after the note has gone.
+ * reading stays, so it can still be read after the note has gone, and it is plainly an old one:
+ * the panel has no gray to speak of (the theme's faint ink is the full ink), so the note loses
+ * its bold, the dot on the scale turns hollow, and the line says "last heard".
  */
 @Composable
 fun TuningReadout(
@@ -57,6 +60,7 @@ fun TuningReadout(
     val faint = MaterialTheme.colorScheme.outline
     val heardNow = tuningState != TuningState.Unknown
     val color = if (heardNow && cents != null) ink else faint
+    val old = !heardNow && cents != null
     val inTune = cents != null && abs(cents) <= toleranceInCents
 
     BoxWithConstraints(modifier = modifier) {
@@ -73,7 +77,7 @@ fun TuningReadout(
                 targetNote,
                 notePrintOptions = notePrintOptions,
                 fontSize = noteSize,
-                fontWeight = FontWeight.Bold,
+                fontWeight = if (old) FontWeight.Normal else FontWeight.Bold,
                 color = color
             )
             // A transposing instrument: [targetNote] is the written note, and what it sounds
@@ -92,13 +96,14 @@ fun TuningReadout(
                 TextMMD(text = sounds, fontSize = smallSize, color = color)
             }
             TextMMD(
-                text = readoutLine(cents, inTune),
+                text = readoutLine(cents, inTune, old),
                 fontSize = lineSize,
                 fontWeight = if (inTune && heardNow) FontWeight.Bold else null,
                 color = color
             )
             CentsScale(
                 cents = cents,
+                hollow = old,
                 toleranceInCents = toleranceInCents,
                 ink = color,
                 faint = faint,
@@ -118,23 +123,29 @@ fun TuningReadout(
 }
 
 @Composable
-private fun readoutLine(cents: Int?, inTune: Boolean): String = when {
+private fun readoutLine(cents: Int?, inTune: Boolean, old: Boolean): String = when {
     cents == null -> stringResource(R.string.readout_listening)
+    old && inTune -> stringResource(R.string.readout_last_in_tune)
+    old && cents < 0 -> stringResource(R.string.readout_last_flat, abs(cents))
+    old -> stringResource(R.string.readout_last_sharp, cents)
     inTune -> stringResource(R.string.readout_in_tune, if (cents == 0) "0" else "%+d".format(cents))
     cents < 0 -> stringResource(R.string.readout_flat, abs(cents))
     else -> stringResource(R.string.readout_sharp, cents)
 }
 
 /** A row of ticks from -50 to +50 cents, the tolerance as a band around the center line, and
- * a dot for the pitch; past the end of the scale the dot becomes an arrow at that end. */
+ * a dot for the pitch; past the end of the scale the dot becomes an arrow at that end. A
+ * [hollow] dot or arrow is an old reading: only its outline is drawn. */
 @Composable
 private fun CentsScale(
     cents: Int?,
+    hollow: Boolean,
     toleranceInCents: Int,
     ink: Color,
     faint: Color,
     modifier: Modifier = Modifier
 ) {
+    val paper = MaterialTheme.colorScheme.surface
     Canvas(modifier = modifier) {
         val midY = size.height / 2
         val left = size.height / 2
@@ -171,8 +182,12 @@ private fun CentsScale(
         if (cents == null)
             return@Canvas
         val r = size.height * 0.28f
+        val outline = Stroke(width = 2.5.dp.toPx())
+        val ground = if (hollow) paper else ink
         if (abs(cents) <= SCALE_CENTS) {
-            drawCircle(ink, radius = r, center = Offset(x(cents.toFloat()), midY))
+            val at = Offset(x(cents.toFloat()), midY)
+            drawCircle(ground, radius = r, center = at)
+            if (hollow) drawCircle(ink, radius = r - outline.width / 2, center = at, style = outline)
         } else {
             val tipX = if (cents < 0) left - r * 0.6f else right + r * 0.6f
             val backX = if (cents < 0) tipX + 2 * r else tipX - 2 * r
@@ -182,7 +197,8 @@ private fun CentsScale(
                 lineTo(backX, midY + r)
                 close()
             }
-            drawPath(arrow, ink)
+            drawPath(arrow, ground)
+            if (hollow) drawPath(arrow, ink, style = outline)
         }
     }
 }

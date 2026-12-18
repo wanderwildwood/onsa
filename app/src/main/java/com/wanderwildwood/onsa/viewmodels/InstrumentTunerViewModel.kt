@@ -18,6 +18,7 @@
 */
 package com.wanderwildwood.onsa.viewmodels
 
+import com.wanderwildwood.onsa.ui.tuning.tunedAfter
 import com.wanderwildwood.onsa.notedetection.MicInput
 import com.wanderwildwood.onsa.tone.TonePlayer
 import kotlinx.coroutines.Dispatchers
@@ -100,6 +101,9 @@ class InstrumentTunerViewModel @Inject constructor (
     private val shownGate = ShownReadingGate(liveReading()) { a, b -> a.looksLike(b) }
 
     override var shownCents by mutableStateOf<Int?>(null)
+
+    /** The strings whose last reading was in tune; emptied when the tuning or the pitch changes. */
+    override var tunedStringKeys by mutableStateOf<Set<Int>>(emptySet())
         private set
 
     override val showPitchGraph: StateFlow<Boolean> get() = pref.showPitchGraph
@@ -232,7 +236,12 @@ class InstrumentTunerViewModel @Inject constructor (
                 strings = it.strings.mapIndexed { index, note ->
                     StringWithInfo(note, index) //, musicalScale.value.getNoteIndex(note))
                 }.toImmutableList()
+                tunedStringKeys = emptySet()
             }
+        }
+        // Another reference pitch or temperament: what was in tune before no longer is.
+        viewModelScope.launch {
+            musicalScale.collect { tunedStringKeys = emptySet() }
         }
     }
     override fun startTuner() {
@@ -290,6 +299,8 @@ class InstrumentTunerViewModel @Inject constructor (
             shownCents = null
         targetNote = reading.targetNote
         tuningState = reading.tuningState
+        if (!instrument.value.isChromatic)
+            tunedStringKeys = tunedAfter(tunedStringKeys, reading, selectedNoteKey, strings)
         pitchHistoryState.publish()
     }
 

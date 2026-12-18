@@ -120,6 +120,9 @@ interface InstrumentTunerData {
      * away, null until something is heard on this note. */
     val shownCents: Int?
 
+    /** Keys of the strings whose last reading was in tune: each carries a small tick. */
+    val tunedStringKeys: Set<Int> get() = emptySet()
+
     /** The pitch graph in place of the readout; a tap on either switches. */
     val showPitchGraph: StateFlow<Boolean>
     fun toggleReadoutAndGraph()
@@ -286,6 +289,7 @@ fun InstrumentTunerPortrait(
                     tuningState = data.tuningState,
                     highlightedNoteKey = data.selectedNoteKey,
                     highlightedNote = data.targetNote,
+                    tunedKeys = data.tunedStringKeys,
                     notePrintOptions = notePrintOptionsAsState,
                     defaultColor = tunerPlotStyle.stringColor,
                     onDefaultColor = tunerPlotStyle.onStringColor,

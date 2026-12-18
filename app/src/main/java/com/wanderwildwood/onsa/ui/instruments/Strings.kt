@@ -328,6 +328,8 @@ fun Strings(
     tuningState: TuningState = TuningState.Unknown,
     highlightedNoteKey: Int? = null,
     highlightedNote: MusicalNote? = null,
+    /** Keys of the strings that carry the "tuned" tick. */
+    tunedKeys: Set<Int> = emptySet(),
     notePrintOptions: NotePrintOptions2 = NotePrintOptions2(),
     defaultColor: Color = MaterialTheme.colorScheme.inverseSurface,
     onDefaultColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
@@ -566,6 +568,7 @@ fun Strings(
                         labelSize = labelSize,
                         color = stringColor,
                         contentColor = onStringColor,
+                        tuned = strings != null && key in tunedKeys,
                         onLongClick = onStringLongClicked?.let { held -> { held(key, note) } },
                         onClick = { onStringClicked(key, note) }
                     )

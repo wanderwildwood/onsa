@@ -63,6 +63,12 @@
     <string name="readout_tap_for_graph">tap for the graph · hold a note to hear it</string>
     <string name="readout_flat">%1$d ¢ flat · tune up</string>
     <string name="readout_sharp">%1$d ¢ sharp · tune down</string>
+    <!-- The reading that stays after the note has gone. -->
+    <string name="readout_last_in_tune">last heard · in tune</string>
+    <string name="readout_last_flat">last heard · %1$d ¢ flat</string>
+    <string name="readout_last_sharp">last heard · %1$d ¢ sharp</string>
+    <!-- Read out for a string's label that carries the tick. -->
+    <string name="string_tuned">in tune when last heard</string>
     <string name="tolerance_summary" translatable="false">±%d ¢</string>
     <string name="expert">Expert</string>
     <string name="basic">Basic</string>
