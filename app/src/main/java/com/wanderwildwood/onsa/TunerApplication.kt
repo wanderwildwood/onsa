@@ -19,7 +19,14 @@
 package com.wanderwildwood.onsa
 
 import android.app.Application
+import com.wanderwildwood.onsa.notedetection.MicInput
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class TunerApplication : Application()
+class TunerApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        // A debug build may be fed a sound file in place of the mic; a release build never looks.
+        if (BuildConfig.DEBUG) MicInput.filesDir = filesDir
+    }
+}

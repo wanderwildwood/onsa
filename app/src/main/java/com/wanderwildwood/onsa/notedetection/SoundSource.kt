@@ -67,17 +67,15 @@ fun CoroutineScope.launchSoundSourceJob(
         MemoryPoolSampleData(2 * channelCapacity) // trial shows that single channel capacity does not very well recycle data in extreme cases, double channel capacity seems to work fine
 
     launch(Dispatchers.IO) {
+        // A debug build's sound file in place of the mic, if one was put there (MicInput.kt).
+        val feed = if (testFunction == null) MicInput.openFeed(sampleRate) else null
+        // The raw mic where the phone has one, else the ordinary mic.
         val record =
-            if (testFunction == null)
-                AudioRecord(
-                    MediaRecorder.AudioSource.MIC,
-                    sampleRate,
-                    AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT,
-                    minBufferSize
-                )
+            if (testFunction == null && feed == null)
+                MicInput.open(sampleRate, minBufferSize)
             else
                 null
+        val levelLog = LevelLog(sampleRate)
 
         if (record?.state == AudioRecord.STATE_UNINITIALIZED) {
             Log.v(
@@ -107,6 +105,8 @@ fun CoroutineScope.launchSoundSourceJob(
                     }
                     delay((1000 * recordData.size.toFloat() / sampleRate).toLong())
                     recordData.size
+                } else if (feed != null) {
+                    feed.read(recordData)
                 } else if (record != null) {
                     record.read(recordData, 0, recordData.size, AudioRecord.READ_BLOCKING)
                 } else {
@@ -118,6 +118,7 @@ fun CoroutineScope.launchSoundSourceJob(
                 if (numRead <= 0) delay(if (numRead < 0) 200L else 20L)
                 //Log.v("TestRecordFlow", "SoundSource: numRead=$numRead, currentFrame=$currentFrame, windowSize=$windowSize")
                 if (numRead > 0) {
+                    levelLog.add(recordData, numRead)
                     // add empty sampleData objects to the data queue
                     while (nextStartingDataFrame <= currentFrame + numRead) {
                         //sampleDataList.add(SampleData(windowSize, sampleRate, nextStartingDataFrame))
@@ -156,6 +157,7 @@ fun CoroutineScope.launchSoundSourceJob(
             }
             record?.stop()
             record?.release()
+            feed?.close()
         }
     }
     return SoundSourceJob(outputChannel)
