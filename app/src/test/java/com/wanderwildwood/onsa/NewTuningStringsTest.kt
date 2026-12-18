@@ -27,6 +27,8 @@ class NewTuningStringsTest {
             InstrumentGroup.cello to 4,
             InstrumentGroup.double_bass to 4,
             InstrumentGroup.banjo to 5,
+            InstrumentGroup.mandolin to 4,
+            InstrumentGroup.lap_steel to 6,
         )
         assertEquals(InstrumentGroup.entries.toSet(), expected.keys)
         for ((group, count) in expected) {

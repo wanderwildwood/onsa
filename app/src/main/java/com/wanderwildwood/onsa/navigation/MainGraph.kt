@@ -45,6 +45,10 @@ import com.wanderwildwood.onsa.R
 import com.wanderwildwood.onsa.instruments.InstrumentGroup
 import com.wanderwildwood.onsa.instruments.stringsForNewTuning
 import com.wanderwildwood.onsa.instruments.toInstrumentGroup
+import kotlinx.collections.immutable.toImmutableList
+import androidx.compose.ui.res.stringResource
+import com.wanderwildwood.onsa.instruments.familiesOf
+import com.wanderwildwood.onsa.instruments.toTuningFamily
 import com.wanderwildwood.onsa.ui.instruments.InstrumentGroupPage
 import com.wanderwildwood.onsa.instruments.Instrument
 import com.wanderwildwood.onsa.instruments.InstrumentIcon
@@ -240,7 +244,18 @@ fun NavGraphBuilder.mainGraph(
         val viewModel: InstrumentViewModel = hiltViewModel(parentEntry)
         val custom by viewModel.instruments.customInstruments.collectAsStateWithLifecycle()
         val active by viewModel.instruments.currentInstrument.collectAsStateWithLifecycle()
-        val tunings = remember(group, custom) { viewModel.tuningsOf(group, custom) }
+        // A family's page, when the route names one; else the instrument's own page, which for
+        // an instrument with families lists them and then only the reader's tunings.
+        val family = entry.toRoute<InstrumentGroupRoute>().familyName?.toTuningFamily()
+            ?.takeIf { it.group == group }
+        val families = remember(group, family) { if (family == null) familiesOf(group) else emptyList() }
+        val tunings = remember(group, family, custom) {
+            when {
+                family != null -> family.tuningsIn(viewModel.instruments.predefinedInstruments).toImmutableList()
+                families.isNotEmpty() -> custom.filter { it.group == group }.toImmutableList()
+                else -> viewModel.tuningsOf(group, custom)
+            }
+        }
         val context = LocalContext.current
         val resources = LocalResources.current
         val snackbarHostState = remember { SnackbarHostStateMMD() }
@@ -250,6 +265,10 @@ fun NavGraphBuilder.mainGraph(
             tunings = tunings,
             activeInstrument = active,
             modifier = Modifier.fillMaxSize(),
+            title = family?.let { stringResource(it.nameResource) },
+            families = families,
+            canCreate = family == null,
+            onFamilyClicked = { controller.navigate(InstrumentGroupRoute(group.name, it.name)) },
             notePrintOptions = notePrintOptions,
             onTuningClicked = {
                 viewModel.setCurrentInstrument(it)
@@ -472,9 +491,12 @@ data object MetronomeRoute
 @Serializable
 data object MetronomeSavedTemposRoute
 
-/** One instrument's page of tunings. The group travels by its name, as it is saved. */
+/**
+ * One instrument's page of tunings, or the page of one family of them. The group and the
+ * family travel by name, as they are saved.
+ */
 @Serializable
-data class InstrumentGroupRoute(val groupName: String)
+data class InstrumentGroupRoute(val groupName: String, val familyName: String? = null)
 
 /**
  * The editor, for a tuning as it is or for a copy of it. Either way the tuning becomes the

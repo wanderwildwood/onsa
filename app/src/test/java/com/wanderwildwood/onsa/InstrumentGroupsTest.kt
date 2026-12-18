@@ -41,7 +41,8 @@ class InstrumentGroupsTest {
     @Test
     fun guitarTuningsResolveToTheRightPitches() {
         val scale = MusicalScale2.createTestEdo12()
-        val guitars = instrumentDatabase.filter { it.group == InstrumentGroup.guitar }
+        // The first eight; the ones added later are checked in MoreTuningsTest.
+        val guitars = instrumentDatabase.filter { it.group == InstrumentGroup.guitar }.take(guitar.size)
         assertEquals(guitar.keys.toList(), guitars.map { it.getNameString(null) })
         for (tuning in guitars) {
             val name = tuning.getNameString(null)
@@ -61,8 +62,8 @@ class InstrumentGroupsTest {
             if (instrument.isChromatic) assertNull(name, instrument.group)
             else assertTrue("$name has no instrument", instrument.group != null)
         }
-        assertEquals(2, instrumentDatabase.count { it.group == InstrumentGroup.bass })
-        assertEquals(11, instrumentDatabase.count { it.group == InstrumentGroup.banjo })
+        assertEquals(6, instrumentDatabase.count { it.group == InstrumentGroup.bass })
+        assertEquals(13, instrumentDatabase.count { it.group == InstrumentGroup.banjo })
     }
 
     @Test

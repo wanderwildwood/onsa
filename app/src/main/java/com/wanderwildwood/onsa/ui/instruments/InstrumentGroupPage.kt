@@ -29,6 +29,9 @@ import com.mudita.mmd.components.text.TextMMD
 import com.wanderwildwood.onsa.R
 import com.wanderwildwood.onsa.instruments.Instrument
 import com.wanderwildwood.onsa.instruments.InstrumentGroup
+import com.wanderwildwood.onsa.instruments.TuningFamily
+import com.wanderwildwood.onsa.instruments.needsLighterStrings
+import androidx.compose.ui.res.pluralStringResource
 import com.wanderwildwood.onsa.ui.common.EditableListItem
 import com.wanderwildwood.onsa.ui.common.ListItemTask
 import com.wanderwildwood.onsa.ui.misc.TunerScaffoldWithoutBottomBar
@@ -41,6 +44,11 @@ import kotlinx.collections.immutable.ImmutableList
  * Opened from the instrument's row in the instrument list. Tapping a tuning tunes to it. The
  * reader's own tunings can be edited, copied and deleted from here, the built-in ones copied,
  * and the + starts a new tuning already filed under this instrument.
+ *
+ * An instrument with dozens of built-in tunings (the guitar) shows their [families] first, a
+ * row each that opens that family's page, and then the reader's own tunings; [tunings] then
+ * holds only the reader's. A family's page is this same page with the family's name for a
+ * [title] and no + ([canCreate]), since a new tuning is filed under the instrument, not a family.
  */
 @Composable
 fun InstrumentGroupPage(
@@ -48,6 +56,10 @@ fun InstrumentGroupPage(
     tunings: ImmutableList<Instrument>,
     activeInstrument: Instrument?,
     modifier: Modifier = Modifier,
+    title: String? = null,
+    families: List<TuningFamily> = emptyList(),
+    canCreate: Boolean = true,
+    onFamilyClicked: (family: TuningFamily) -> Unit = {},
     notePrintOptions: NotePrintOptions2 = NotePrintOptions2(),
     onTuningClicked: (tuning: Instrument) -> Unit = {},
     onEditTuningClicked: (tuning: Instrument, copy: Boolean) -> Unit = { _, _ -> },
@@ -61,11 +73,11 @@ fun InstrumentGroupPage(
 
     TunerScaffoldWithoutBottomBar(
         modifier = modifier,
-        title = stringResource(id = group.nameResource),
+        title = title ?: stringResource(id = group.nameResource),
         onNavigateUpClicked = onNavigateUpClicked,
         showPreferenceButton = false,
         floatingActionButton = {
-            FloatingActionButtonMMD(onClick = onCreateNewTuningClicked) {
+            if (canCreate) FloatingActionButtonMMD(onClick = onCreateNewTuningClicked) {
                 Icon(
                     painter = painterResource(R.drawable.add_24px),
                     contentDescription = stringResource(R.string.cd_create_new_instrument)
@@ -89,6 +101,38 @@ fun InstrumentGroupPage(
             ),
             showCutRow = true,
         ) {
+            items(families, key = { it.name }) { family ->
+                EditableListItem(
+                    title = {
+                        TextMMD(
+                            stringResource(family.nameResource),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    description = {
+                        val count = family.tunings.size
+                        TextMMD(
+                            pluralStringResource(R.plurals.instrument_num_tunings, count, count),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    icon = {
+                        Icon(
+                            ImageVector.vectorResource(id = group.icon.resourceId),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    },
+                    modifier = Modifier.clickable { onFamilyClicked(family) },
+                    // Marked while the tuning in use is one of its own, as an instrument's row is.
+                    isActive = family.holds(activeInstrument),
+                    readOnly = true,
+                    isCopyable = false,
+                    hasInfo = false
+                )
+            }
             items(tunings, key = { it.stableId }) { tuning ->
                 EditableListItem(
                     title = {
@@ -108,7 +152,13 @@ fun InstrumentGroupPage(
                                 fontWeight = style.fontWeight
                             )
                         }
-                        TextMMD(stringsString, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (tuning.needsLighterStrings())
+                            TextMMD(
+                                stringResource(R.string.tuning_needs_lighter_strings, stringsString.text),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                        else
+                            TextMMD(stringsString, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
                     icon = {
                         Icon(

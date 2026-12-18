@@ -688,5 +688,7 @@ private fun createInstrumentDatabase(): ArrayList<Instrument> {
 //            stableId = -1 - instruments.size.toLong()
 //        )
 //    )
+    // More tunings for the instruments above, and the mandolin and lap steel (MoreTunings.kt).
+    instruments.addMoreTunings()
     return instruments
 }

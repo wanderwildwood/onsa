@@ -34,7 +34,8 @@ class BanjoTuningsTest {
     @Test
     fun banjoTuningsResolveToTheRightPitches() {
         val scale = MusicalScale2.createTestEdo12()
-        val banjos = instrumentDatabase.filter { it.icon == InstrumentIcon.banjo }
+        // The five-string tunings; the four-string tenor and plectrum are in MoreTuningsTest.
+        val banjos = instrumentDatabase.filter { it.icon == InstrumentIcon.banjo && it.strings.size == 5 }
         assertEquals(expected.keys.toList(), banjos.map { it.getNameString(null) })
 
         for (banjo in banjos) {
