@@ -9,24 +9,24 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.ByteArrayInputStream
 
-/** The raw mic comes first where there is one, and a debug feed reads as the mic would. */
+/** The ordinary mic is the default, raw only when asked, and a debug feed reads as the mic would. */
 class MicInputTest {
     @Test
-    fun theRawMicIsAskedForFirstAndTheOrdinaryOneIsTheFallback() {
+    fun theOrdinaryMicIsWhatOpensUnlessRawIsAskedFor() {
+        assertEquals(listOf(MediaRecorder.AudioSource.MIC), MicInput.sources(sdk = 31, raw = false))
+    }
+
+    @Test
+    fun askedForTheRawMicComesFirstAndTheOrdinaryOneIsTheFallback() {
         assertEquals(
             listOf(MediaRecorder.AudioSource.UNPROCESSED, MediaRecorder.AudioSource.MIC),
-            MicInput.sources(sdk = 31, ordinaryOnly = false)
+            MicInput.sources(sdk = 31, raw = true)
         )
     }
 
     @Test
-    fun aPhoneFromBeforeTheRawMicExistedAsksOnlyForTheOrdinaryOne() {
-        assertEquals(listOf(MediaRecorder.AudioSource.MIC), MicInput.sources(sdk = 23, ordinaryOnly = false))
-    }
-
-    @Test
-    fun theOrdinaryMicCanBeForcedToCompareTheTwo() {
-        assertEquals(listOf(MediaRecorder.AudioSource.MIC), MicInput.sources(sdk = 31, ordinaryOnly = true))
+    fun aPhoneFromBeforeTheRawMicExistedHasOnlyTheOrdinaryOne() {
+        assertEquals(listOf(MediaRecorder.AudioSource.MIC), MicInput.sources(sdk = 23, raw = true))
     }
 
     @Test

@@ -69,7 +69,7 @@ fun CoroutineScope.launchSoundSourceJob(
     launch(Dispatchers.IO) {
         // A debug build's sound file in place of the mic, if one was put there (MicInput.kt).
         val feed = if (testFunction == null) MicInput.openFeed(sampleRate) else null
-        // The raw mic where the phone has one, else the ordinary mic.
+        // The ordinary mic, as always; the raw one only where a debug build asks (MicInput.kt).
         val record =
             if (testFunction == null && feed == null)
                 MicInput.open(sampleRate, minBufferSize)

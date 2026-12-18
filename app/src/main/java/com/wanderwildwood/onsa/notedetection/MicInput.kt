@@ -17,10 +17,17 @@ import kotlin.math.sqrt
 /**
  * Where the tuner's sound comes from.
  *
- * The raw microphone is asked for first: a phone's ordinary mic source may pass through the
- * maker's voice tuning (a high-pass, noise suppression, automatic gain), none of which helps
- * a tuner and some of which thins a low string. A phone that cannot give it falls back to the
- * ordinary mic, as before. The idea is from Slow Pixels' Tuner for the Light Phone III (MIT).
+ * A phone's ordinary mic source may pass through the maker's voice tuning (a high-pass, noise
+ * suppression, automatic gain), none of which helps a tuner and some of which thins a low
+ * string; the raw source skips it. The idea is from Slow Pixels' Tuner for the Light Phone III
+ * (MIT).
+ *
+ * The raw source is NOT the default yet. Measured on a Kompakt on 18 Dec 2026, in a quiet
+ * room: the raw source opens, and reads about 15 dB lower than the ordinary one (-78 against
+ * -64 dBFS). The tuner drops anything under a fixed level (the Sensitivity setting), so raw as
+ * it stands would make it harder of hearing there. Until both have been compared on a played
+ * note, a release build opens the ordinary mic exactly as before, and a debug build opens the
+ * raw one only when asked ([SOURCE_NAME]); a phone that cannot give it falls back.
  *
  * A debug build can also be fed a file in place of the mic, for an emulator, which has none
  * worth the name: raw mono 16-bit little-endian sound at the tuner's sample rate, in the
@@ -30,23 +37,23 @@ import kotlin.math.sqrt
 object MicInput {
     const val FEED_NAME = "test-feed.pcm"
 
-    /** In a debug build, a file of this name holding "mic" keeps to the ordinary source, to compare the two. */
+    /** In a debug build, a file of this name holding "raw" asks for the raw source first, to compare the two. */
     const val SOURCE_NAME = "mic-source"
 
     /** The app's files folder; set once at start, and only read in a debug build. */
     @Volatile var filesDir: File? = null
 
     /** The sources to try, best first. */
-    internal fun sources(sdk: Int = Build.VERSION.SDK_INT, ordinaryOnly: Boolean = forcedOrdinary()): List<Int> =
-        if (sdk >= Build.VERSION_CODES.N && !ordinaryOnly)
+    internal fun sources(sdk: Int = Build.VERSION.SDK_INT, raw: Boolean = rawAskedFor()): List<Int> =
+        if (sdk >= Build.VERSION_CODES.N && raw)
             listOf(MediaRecorder.AudioSource.UNPROCESSED, MediaRecorder.AudioSource.MIC)
         else
             listOf(MediaRecorder.AudioSource.MIC)
 
-    private fun forcedOrdinary(): Boolean {
+    private fun rawAskedFor(): Boolean {
         if (!BuildConfig.DEBUG) return false
         val file = filesDir?.let { File(it, SOURCE_NAME) } ?: return false
-        return try { file.isFile && file.readText().trim() == "mic" } catch (_: Exception) { false }
+        return try { file.isFile && file.readText().trim() == "raw" } catch (_: Exception) { false }
     }
 
     /**
@@ -68,7 +75,7 @@ object MicInput {
             }
             val last = i == sources.lastIndex
             if (record != null && (record.state == AudioRecord.STATE_INITIALIZED || last)) {
-                if (BuildConfig.DEBUG) Log.d(TAG, "source=${name(source)} state=${record.state}")
+                if (BuildConfig.DEBUG) Log.i(TAG, "source=${name(source)} state=${record.state}")
                 return record
             }
             record?.release()
@@ -87,7 +94,7 @@ object MicInput {
         if (!BuildConfig.DEBUG) return null
         val file = filesDir?.let { File(it, FEED_NAME) } ?: return null
         if (!file.isFile) return null
-        Log.d(TAG, "source=feed ${file.length()} bytes")
+        Log.i(TAG, "source=feed ${file.length()} bytes")
         return try { PcmFeed(BufferedInputStream(file.inputStream()), sampleRate) } catch (_: Exception) { null }
     }
 
@@ -140,7 +147,7 @@ class LevelLog(private val sampleRate: Int) {
         for (i in 0 until n) { val v = data[i] / 32768.0; sum += v * v }
         count += n
         if (count >= sampleRate) {
-            Log.d(MicInput.TAG, "level=%.1f dBFS".format(dbfs(sum, count)))
+            Log.i(MicInput.TAG, "level=%.1f dBFS".format(dbfs(sum, count)))
             sum = 0.0
             count = 0
         }
