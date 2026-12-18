@@ -107,7 +107,8 @@ fun TuningReadout(
                     .height(scaleHeight)
                     .padding(horizontal = 8.dp)
             )
-            TextMMD(
+            // With the sounding note's line in, there is no room left for the hint: it gives way.
+            if (soundingNote == null || keyName == null) TextMMD(
                 text = stringResource(R.string.readout_tap_for_graph),
                 style = MaterialTheme.typography.bodySmall,
                 color = faint

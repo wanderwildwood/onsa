@@ -563,7 +563,7 @@
     <!-- Tunings added 18 Dec 2026; written by gen_tunings.py with MoreTunings.kt. -->
     <string name="instrument_mandolin">Mandolin</string>
     <string name="instrument_lap_steel">Lap steel</string>
-    <string name="tuning_needs_lighter_strings">%1$s · lighter strings</string>
+    <string name="tuning_needs_lighter_strings">lighter strings ·\u0020</string>
     <string name="tuning_family_standard_and_lower">Standard and lower</string>
     <string name="tuning_family_drop">Drop</string>
     <string name="tuning_family_open_major">Open</string>

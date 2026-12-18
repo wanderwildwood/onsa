@@ -1,5 +1,6 @@
 package com.wanderwildwood.onsa.ui.instruments
 
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -152,13 +153,15 @@ fun InstrumentGroupPage(
                                 fontWeight = style.fontWeight
                             )
                         }
-                        if (tuning.needsLighterStrings())
-                            TextMMD(
-                                stringResource(R.string.tuning_needs_lighter_strings, stringsString.text),
-                                maxLines = 1, overflow = TextOverflow.Ellipsis
-                            )
-                        else
-                            TextMMD(stringsString, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // The warning comes first: the line is cut at its end, and of the two it
+                        // is the notes that can be read off the tuner afterwards.
+                        val warning = stringResource(R.string.tuning_needs_lighter_strings)
+                        val line = remember(stringsString, tuning, warning) {
+                            if (tuning.needsLighterStrings())
+                                buildAnnotatedString { append(warning); append(stringsString) }
+                            else stringsString
+                        }
+                        TextMMD(line, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
                     icon = {
                         Icon(

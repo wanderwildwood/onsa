@@ -271,7 +271,7 @@ open(pkg + "MoreTunings.kt", "w").write("".join(kt))
 lines = ['    <!-- Tunings added 18 Dec 2026; written by gen_tunings.py with MoreTunings.kt. -->\n',
          '    <string name="instrument_mandolin">Mandolin</string>\n',
          '    <string name="instrument_lap_steel">Lap steel</string>\n',
-         '    <string name="tuning_needs_lighter_strings">%1$s · lighter strings</string>\n']
+         '    <string name="tuning_needs_lighter_strings">lighter strings ·\\u0020</string>\n']
 for fid, fname, _ in FAMILIES:
     lines.append('    <string name="tuning_family_%s">%s</string>\n' % (fid, fname))
 for n in names:
