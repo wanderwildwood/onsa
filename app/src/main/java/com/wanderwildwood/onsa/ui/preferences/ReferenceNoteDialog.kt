@@ -140,7 +140,8 @@ fun ReferenceNoteDialog(
     onDismiss: () -> Unit = {}
 ) {
     var selectedNoteIndex by rememberSaveable { mutableIntStateOf(
-        initialState.getNoteIndex2(initialState.referenceNote) - initialState.noteIndexBegin
+        (initialState.getNoteIndex2(initialState.referenceNote) - initialState.noteIndexBegin)
+            .coerceIn(0, initialState.noteIndexEnd - initialState.noteIndexBegin - 1)
     ) }
     val locale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         LocalConfiguration.current.locales[0]
@@ -348,7 +349,8 @@ fun ReferenceNoteDialog(
                     OutlinedButtonMMD(
                         onClick = {
                             val note = initialState.temperament.noteNames(initialState.rootNote).defaultReferenceNote
-                            selectedNoteIndex = initialState.getNoteIndex2(note) - initialState.noteIndexBegin
+                            selectedNoteIndex = (initialState.getNoteIndex2(note) - initialState.noteIndexBegin)
+                                .coerceIn(0, initialState.noteIndexEnd - initialState.noteIndexBegin - 1)
                             frequencyAsString = decimalFormat.format(PreferenceResources.ReferenceFrequencyDefault)
                         },
                         modifier = Modifier.fillMaxWidth()
