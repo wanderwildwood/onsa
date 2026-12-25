@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,7 +19,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,9 +35,13 @@ import com.wanderwildwood.onsa.ui.notes.Note
 import com.wanderwildwood.onsa.ui.notes.NotePrintOptions2
 import com.wanderwildwood.onsa.ui.notes.asAnnotatedString
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.buildAnnotatedString
 import kotlin.math.abs
+
+/** The height of the big note, its octave raised beside it, for one unit of its font size. */
+private const val NOTE_HEIGHT = 1.35f
 
 /** How far the cents scale reaches each side of the center. */
 private const val SCALE_CENTS = 50
@@ -65,9 +74,27 @@ fun TuningReadout(
 
     BoxWithConstraints(modifier = modifier) {
         val h = maxHeight
-        val noteSize = (h.value * 0.42f).coerceIn(40f, 120f).sp
         val lineSize = (h.value * 0.12f).coerceIn(20f, 30f).sp
         val scaleHeight = (h * 0.16f).coerceIn(36.dp, 64.dp)
+        val sounding = soundingNote != null && keyName != null
+        val line = readoutLine(cents, inTune, old)
+        val hint = stringResource(R.string.readout_tap_for_graph)
+        // The words come first and the note takes what they leave: at a large text size, or in a
+        // wide font that breaks the hint into two lines, the hint was cut off at the bottom.
+        val measurer = rememberTextMeasurer()
+        val textStyle = LocalTextStyle.current
+        val density = LocalDensity.current
+        val width = constraints.maxWidth
+        fun heightOf(text: String, style: TextStyle) =
+            measurer.measure(text, style, constraints = Constraints(maxWidth = width)).size.height
+        val words = heightOf(line, textStyle.copy(fontSize = lineSize, fontWeight = FontWeight.Bold)) +
+            if (sounding) heightOf(line, textStyle.copy(fontSize = lineSize * 0.8f))
+            else heightOf(hint, MaterialTheme.typography.bodySmall)
+        val noteSize = with(density) {
+            val wanted = (h.value * 0.42f).coerceIn(40f, 120f).sp
+            val room = (h.toPx() - words - scaleHeight.toPx()).coerceAtLeast(0f) / NOTE_HEIGHT
+            if (wanted.toPx() <= room) wanted else room.coerceAtLeast(32.dp.toPx()).toSp()
+        }
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -96,7 +123,8 @@ fun TuningReadout(
                 TextMMD(text = sounds, fontSize = smallSize, color = color)
             }
             TextMMD(
-                text = readoutLine(cents, inTune, old),
+                text = line,
+                textAlign = TextAlign.Center,
                 fontSize = lineSize,
                 fontWeight = if (inTune && heardNow) FontWeight.Bold else null,
                 color = color
@@ -113,8 +141,9 @@ fun TuningReadout(
                     .padding(horizontal = 8.dp)
             )
             // With the sounding note's line in, there is no room left for the hint: it gives way.
-            if (soundingNote == null || keyName == null) TextMMD(
-                text = stringResource(R.string.readout_tap_for_graph),
+            if (!sounding) TextMMD(
+                text = hint,
+                textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall,
                 color = faint
             )
