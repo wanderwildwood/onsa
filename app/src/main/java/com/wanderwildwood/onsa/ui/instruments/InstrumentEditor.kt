@@ -55,7 +55,7 @@ import com.wanderwildwood.onsa.ui.misc.AudioPermissionBanner
 import com.wanderwildwood.onsa.ui.misc.TunerAudioPermission
 import com.mudita.mmd.components.text.TextMMD
 import com.mudita.mmd.components.text_field.TextFieldMMD
-import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
+import com.wanderwildwood.onsa.ui.theme.TopAppBarMMD
 import com.wanderwildwood.onsa.R
 import com.wanderwildwood.onsa.instruments.InstrumentGroup
 import com.wanderwildwood.onsa.instruments.InstrumentIcon
