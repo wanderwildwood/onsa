@@ -95,6 +95,8 @@ class MainActivity : AppCompatActivity() {// ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        // The volume buttons set the sound this app plays, also while nothing is playing.
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
 //        Log.v("Tuner", "MainActivity2.onCreate: savedInstanceState = $savedInstanceState")
 
         if (isSecondCopyFromLauncher(isTaskRoot, intent?.action, intent?.categories)) {
