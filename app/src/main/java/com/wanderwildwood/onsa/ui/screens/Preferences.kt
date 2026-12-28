@@ -124,7 +124,7 @@ fun Preferences(
                 )
             }
 
-            item {
+            if (DarkMode.ownSwitch(context)) item {
                 SwitchPreference(
                     name = stringResource(id = R.string.settings_dark),
                     checked = DarkMode.on,
