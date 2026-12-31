@@ -12,6 +12,8 @@ A chromatic and instrument tuner with a metronome, in black and white, with a sc
 
 - **Tuning:** chromatic or by instrument, with cents flat or sharp and which way to turn.
 - **Large readout:** a note you can read from a music stand, held still while the pitch holds.
+- **Strings at a glance:** all of them in a row, with a check under each one that is done.
+- **Chime:** a soft bell when a string comes in tune, off until you switch it on.
 - **Pitch history:** tap the readout for a graph of the pitch over time.
 - **Temperaments:** just intonation, meantone, Werckmeister, Kirnberger, stretch tuning or your own scale.
 - **Instruments:** guitar, bass, violin, five-string banjo and more.

@@ -230,6 +230,13 @@ class PreferenceResources @Inject constructor(
         readInKeyPref.set(semitones)
     }
 
+    // A soft bell when a note comes in tune; silent until switched on.
+    private val chimePref = createPreference("chime_in_tune", false)
+    val chime = chimePref.asStateFlow()
+    fun writeChime(chime: Boolean) {
+        chimePref.set(chime)
+    }
+
     fun resetAllSettings() {
         resetAllPreferences()
     }

@@ -34,10 +34,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,9 +46,22 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.MaterialTheme
+import com.mudita.mmd.components.text.TextMMD
+import com.wanderwildwood.onsa.ui.tuning.InstrumentTitle
+import com.wanderwildwood.onsa.ui.tuning.LockedLine
+import com.wanderwildwood.onsa.ui.tuning.NeighborNotes
+import com.wanderwildwood.onsa.ui.tuning.ScaleLine
+import com.wanderwildwood.onsa.ui.tuning.StringCircles
+import com.wanderwildwood.onsa.ui.tuning.circleLayout
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wanderwildwood.onsa.ui.misc.AudioPermissionBanner
@@ -62,7 +73,6 @@ import com.wanderwildwood.onsa.notedetection.SortedAndDistinctInstrumentStrings
 import com.wanderwildwood.onsa.notedetection.TuningState
 import com.wanderwildwood.onsa.notenames.MusicalNote
 import com.wanderwildwood.onsa.musicalscale.MusicalScale2
-import com.wanderwildwood.onsa.ui.instruments.InstrumentButton
 import com.wanderwildwood.onsa.ui.instruments.StringWithInfo
 import com.wanderwildwood.onsa.ui.instruments.Strings
 import com.wanderwildwood.onsa.ui.instruments.StringsScrollMode
@@ -70,7 +80,6 @@ import com.wanderwildwood.onsa.ui.instruments.StringsSidebarPosition
 import com.wanderwildwood.onsa.ui.instruments.StringsState
 import com.wanderwildwood.onsa.ui.misc.TunerScaffold
 import com.wanderwildwood.onsa.ui.misc.rememberTunerAudioPermission
-import com.wanderwildwood.onsa.ui.notes.NoteLockedButton
 import com.wanderwildwood.onsa.ui.notes.NotePrintOptions
 import com.wanderwildwood.onsa.ui.notes.NotePrintOptions2
 import com.wanderwildwood.onsa.ui.notes.rememberMaxNoteSize
@@ -159,7 +168,6 @@ fun InstrumentTuner(
     canNavigateUp: Boolean,
     onNavigateUpClicked: () -> Unit,
     onPreferenceButtonClicked: () -> Unit,
-    onSharpFlatClicked: () -> Unit,
     onReferenceNoteClicked: () -> Unit,
     onTemperamentClicked: () -> Unit,
     onStretchTuningClicked: () -> Unit,
@@ -173,6 +181,19 @@ fun InstrumentTuner(
 
     val musicalScale by data.musicalScale.collectAsStateWithLifecycle()
     val notePrintOptions by data.notePrintOptions.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val title = instrumentAsState.group?.let { stringResource(it.nameResource) }
+        ?: instrumentAsState.getNameString(context)
+    val scaleLine: @Composable () -> Unit = {
+        ScaleLine(
+            musicalScale = musicalScale,
+            notePrintOptions = notePrintOptions,
+            onReferenceNoteClicked = onReferenceNoteClicked,
+            onTemperamentClicked = onTemperamentClicked,
+            onStretchTuningClicked = onStretchTuningClicked,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
     val permission = rememberTunerAudioPermission()
     val permissionGranted = permission.granted
 
@@ -186,11 +207,10 @@ fun InstrumentTuner(
         onNavigateUpClicked = onNavigateUpClicked,
         showPreferenceButton = true,
         onPreferenceButtonClicked = onPreferenceButtonClicked,
-        showBottomBar = true,
-        onSharpFlatClicked = onSharpFlatClicked,
-        onReferenceNoteClicked = onReferenceNoteClicked,
-        onTemperamentClicked = onTemperamentClicked,
-        onStretchTuningClicked = onStretchTuningClicked,
+        // The pitch, the temperament and the sharps or flats are chosen in Settings; the first two
+        // stand under the strings when they are not the usual ones.
+        showBottomBar = false,
+        titleContent = { InstrumentTitle(title, onInstrumentButtonClicked) },
         defaultModeTools = { MetronomeButton(onMetronomeClicked) },
         musicalScale = musicalScale,
         notePrintOptions = notePrintOptions,
@@ -205,6 +225,7 @@ fun InstrumentTuner(
                         data = data,
                         modifier = Modifier.fillMaxSize(),
                         onInstrumentButtonClicked = onInstrumentButtonClicked,
+                        scaleLine = scaleLine,
                         tunerPlotStyle = tunerPlotStyle
                     )
                 } else {
@@ -212,6 +233,7 @@ fun InstrumentTuner(
                         data = data,
                         modifier = Modifier.fillMaxSize(),
                         onInstrumentButtonClicked = onInstrumentButtonClicked,
+                        scaleLine = scaleLine,
                         tunerPlotStyle = tunerPlotStyle
                     )
                 }
@@ -220,77 +242,211 @@ fun InstrumentTuner(
     }
 }
 
+/** The readout or the graph in the same place, never both; a tap on either switches. While the
+ * phone sounds a note to tune against, that note is there instead. */
 @Composable
-fun InstrumentTunerPortrait(
+private fun ReadoutOrGraph(
     data: InstrumentTunerData,
-    modifier: Modifier = Modifier,
-    onInstrumentButtonClicked: () -> Unit = {},
-    tunerPlotStyle: TunerPlotStyle = TunerPlotStyle.create()
+    tunerPlotStyle: TunerPlotStyle,
+    modifier: Modifier = Modifier
 ) {
-    BoxWithConstraints(modifier = modifier) {
-        val stringsHeight = 0.4f * maxHeight
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            val musicalScaleAsState by data.musicalScale.collectAsStateWithLifecycle()
-            val notePrintOptionsAsState by data.notePrintOptions.collectAsStateWithLifecycle()
-            val toleranceInCentsAsState by data.toleranceInCents.collectAsStateWithLifecycle()
-            val instrumentAsState by data.instrument.collectAsStateWithLifecycle()
-            val showGraph by data.showPitchGraph.collectAsStateWithLifecycle()
-            val noteNames by remember { derivedStateOf {
-                musicalScaleAsState.temperament.noteNames(musicalScaleAsState.rootNote)
-            }}
-//        val tickHeightPx = rememberTextLabelHeight(tunerPlotStyle.tickFontStyle)
-//        val tickHeightDp = with(LocalDensity.current) { tickHeightPx.toDp() }
-            val noteWidthDp = rememberMaxNoteSize(
-                notes = noteNames.notes,
-                notePrintOptions = notePrintOptionsAsState,
-                fontSize = tunerPlotStyle.stringFontStyle.fontSize,
-                octaveRange = musicalScaleAsState.getNote(
-                    musicalScaleAsState.noteIndexBegin
-                ).octave..musicalScaleAsState.getNote(
-                    musicalScaleAsState.noteIndexEnd - 1
-                ).octave
-            ).width + 8.dp + 4.dp
-            val scope = rememberCoroutineScope()
-            val scaleInvalid= remember(musicalScaleAsState, instrumentAsState) {
-                !checkInstrumentCompatibility(musicalScaleAsState, instrumentAsState)
-            }
-            //Log.v("Tuner", "InstrumentTuner: instrument as state: $instrumentAsState")
-            InstrumentButton(
-                iconResourceId = instrumentAsState.icon.resourceId,
-                name = instrumentAsState.getNameString(LocalContext.current),
-//                name = data.instrumentResourceId?.let { stringResource(id = it) }
-//                    ?: data.instrumentName ?: "Unknown",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = tunerPlotStyle.margin,
-                        top = tunerPlotStyle.margin,
-                        end = noteWidthDp,
-                        bottom = 0.dp
-                    ),
-                outline = tunerPlotStyle.plotWindowOutline,
-                errorMessage = if (scaleInvalid)
-                    stringResource(id = R.string.incorrect_temperament)
-                else
-                    null,
-                onClick = onInstrumentButtonClicked
-            )
+    val musicalScale by data.musicalScale.collectAsStateWithLifecycle()
+    val notePrintOptions by data.notePrintOptions.collectAsStateWithLifecycle()
+    val toleranceInCents by data.toleranceInCents.collectAsStateWithLifecycle()
+    val instrument by data.instrument.collectAsStateWithLifecycle()
+    val showGraph by data.showPitchGraph.collectAsStateWithLifecycle()
+    val sounding = data.soundingNote
+    if (sounding != null) {
+        ToneSounding(
+            note = sounding,
+            notePrintOptions = notePrintOptions,
+            modifier = modifier
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { data.stopTone() }
+                .padding(tunerPlotStyle.margin)
+        )
+    } else if (!showGraph) {
+        val readInKey by data.readInKey.collectAsStateWithLifecycle()
+        // Only the chromatic tuner transposes: a string is tuned to what it sounds.
+        val written = if (instrument.isChromatic)
+            musicalScale.writtenNote(data.targetNote, readInKey) else null
+        TuningReadout(
+            targetNote = written ?: data.targetNote,
+            soundingNote = if (written != null) data.targetNote else null,
+            keyName = if (written != null) stringResource(readInKey.nameResource) else null,
+            isString = !instrument.isChromatic,
+            cents = data.shownCents,
+            tuningState = data.tuningState,
+            toleranceInCents = toleranceInCents,
+            notePrintOptions = notePrintOptions,
+            modifier = modifier
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { data.toggleReadoutAndGraph() }
+                .padding(tunerPlotStyle.margin)
+        )
+    } else {
+        val noteWidthDp = rememberNoteWidth(musicalScale, notePrintOptions, tunerPlotStyle)
+        val scope = rememberCoroutineScope()
+        PitchHistory(
+            state = data.pitchHistoryState,
+            musicalScale = musicalScale,
+            notePrintOptions = notePrintOptions,
+            modifier = modifier
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) {
+                    // A finger's tap often drifts enough to count as a small
+                    // drag, which leaves the graph in its own zoom: a tap still
+                    // goes back to the readout, and ends that zoom on the way.
+                    scope.launch { data.pitchHistoryGestureBasedViewPort.finish() }
+                    data.toggleReadoutAndGraph()
+                },
+            gestureBasedViewPort = data.pitchHistoryGestureBasedViewPort,
+            tuningState = data.tuningState,
+            targetNote = data.targetNote,
+            toleranceInCents = toleranceInCents,
+            plotWindowPadding = DpRect(
+                bottom = tunerPlotStyle.margin,
+                top = tunerPlotStyle.margin,
+                left = tunerPlotStyle.margin,
+                right = noteWidthDp
+            ),
+            lineWidth = tunerPlotStyle.plotLineWidth,
+            lineColor = tunerPlotStyle.plotLineColor,
+            lineWidthInactive = tunerPlotStyle.plotLineWidthInactive,
+            lineColorInactive = tunerPlotStyle.inactiveColor,
+            pointSize = tunerPlotStyle.plotPointSize,
+            pointSizeInactive = tunerPlotStyle.plotPointSizeInactive,
+            colorInTune = tunerPlotStyle.positiveColor,
+            colorOutOfTune = tunerPlotStyle.negativeColor,
+            colorInactive = tunerPlotStyle.inactiveColor,
+            targetNoteLineWidth = tunerPlotStyle.targetNoteLineWith,
+            colorOnInTune = tunerPlotStyle.onPositiveColor,
+            colorOnOutOfTune = tunerPlotStyle.onNegativeColor,
+            colorOnInactive = tunerPlotStyle.onInactiveColor,
+            centDeviationStyle = tunerPlotStyle.toleranceTickFontStyle,
+            //centDeviationColor = ,
+            toleranceLineColor = tunerPlotStyle.toleranceColor,
+            toleranceLabelStyle = tunerPlotStyle.toleranceTickFontStyle,
+            toleranceLabelColor = tunerPlotStyle.toleranceColor,
+            tickLineWidth = tunerPlotStyle.tickLineWidth,
+            tickLineColor = tunerPlotStyle.tickLineColor,
+            tickLabelStyle = tunerPlotStyle.stringFontStyle,
+            plotWindowOutline = if (data.pitchHistoryGestureBasedViewPort.isActive)
+                tunerPlotStyle.plotWindowOutlineDuringGesture
+            else
+                tunerPlotStyle.plotWindowOutline
+        )
+    }
+}
 
-            if (instrumentAsState.strings.isNotEmpty() || instrumentAsState.isChromatic) {
-                Strings(
-                    strings = if (instrumentAsState.isChromatic) null else data.strings,
-                    musicalScale = musicalScaleAsState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(0.dp, stringsHeight)
-                        .padding(start = tunerPlotStyle.margin, top = tunerPlotStyle.margin),
+/** The widest note name there can be, for the names beside the graph or a list of strings. */
+@Composable
+private fun rememberNoteWidth(
+    musicalScale: MusicalScale2,
+    notePrintOptions: NotePrintOptions2,
+    tunerPlotStyle: TunerPlotStyle
+): Dp {
+    val noteNames = remember(musicalScale) {
+        musicalScale.temperament.noteNames(musicalScale.rootNote)
+    }
+    return rememberMaxNoteSize(
+        notes = noteNames.notes,
+        notePrintOptions = notePrintOptions,
+        fontSize = tunerPlotStyle.stringFontStyle.fontSize,
+        octaveRange = musicalScale.getNote(musicalScale.noteIndexBegin).octave..
+            musicalScale.getNote(musicalScale.noteIndexEnd - 1).octave
+    ).width + 8.dp + 4.dp
+}
+
+/** Under the title, small: which tuning of the instrument this is, or what is wrong with it. */
+@Composable
+private fun TuningName(data: InstrumentTunerData, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val musicalScale by data.musicalScale.collectAsStateWithLifecycle()
+    val instrument by data.instrument.collectAsStateWithLifecycle()
+    val scaleInvalid = remember(musicalScale, instrument) {
+        !checkInstrumentCompatibility(musicalScale, instrument)
+    }
+    val tuning = if (instrument.group != null) instrument.getTuningNameString(LocalContext.current) else null
+    if (!scaleInvalid && tuning == null) return
+    Column(modifier.clickable(onClick = onClick)) {
+        if (tuning != null)
+            TextMMD(tuning, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (scaleInvalid)
+            TextMMD(
+                stringResource(R.string.incorrect_temperament),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold
+            )
+    }
+}
+
+/** The strings as circles, or the notes beside the one heard: a tap listens for one alone, a
+ * hold sounds it. More strings than circles have room for are a list that scrolls. */
+@Composable
+private fun Notes(
+    data: InstrumentTunerData,
+    maxHeight: Dp,
+    tunerPlotStyle: TunerPlotStyle,
+    modifier: Modifier = Modifier
+) {
+    val musicalScale by data.musicalScale.collectAsStateWithLifecycle()
+    val notePrintOptions by data.notePrintOptions.collectAsStateWithLifecycle()
+    val instrument by data.instrument.collectAsStateWithLifecycle()
+    val readInKey by data.readInKey.collectAsStateWithLifecycle()
+    val heard = data.shownCents != null
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (data.selectedNoteKey != null) {
+            LockedLine(
+                note = data.targetNoteForLockButton.let { note ->
+                    if (instrument.isChromatic) musicalScale.writtenNote(note, readInKey) ?: note else note
+                },
+                isChromatic = instrument.isChromatic,
+                notePrintOptions = notePrintOptions,
+                onClick = { data.onClearFixedTargetClicked() }
+            )
+        }
+        if (instrument.isChromatic) {
+            NeighborNotes(
+                musicalScale = musicalScale,
+                note = data.targetNote,
+                heard = heard,
+                selectedKey = data.selectedNoteKey,
+                readInKey = readInKey,
+                notePrintOptions = notePrintOptions,
+                onClick = data::onStringClicked,
+                onLongClick = data::onStringLongClicked,
+                modifier = Modifier.padding(horizontal = tunerPlotStyle.margin, vertical = 10.dp)
+            )
+        } else data.strings?.takeIf { it.isNotEmpty() }?.let { strings ->
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().padding(horizontal = tunerPlotStyle.margin),
+                contentAlignment = Alignment.Center
+            ) {
+                val layout = circleLayout(strings.size, maxWidth, maxHeight)
+                if (layout != null) StringCircles(
+                    strings = strings,
+                    layout = layout,
+                    targetNote = if (heard) data.targetNote else null,
+                    selectedKey = data.selectedNoteKey,
+                    tunedKeys = data.tunedStringKeys,
+                    notePrintOptions = notePrintOptions,
+                    onClick = data::onStringClicked,
+                    onLongClick = data::onStringLongClicked
+                ) else Strings(
+                    strings = strings,
+                    musicalScale = musicalScale,
+                    modifier = Modifier.fillMaxWidth().heightIn(0.dp, maxHeight),
                     tuningState = data.tuningState,
                     highlightedNoteKey = data.selectedNoteKey,
                     highlightedNote = data.targetNote,
                     tunedKeys = data.tunedStringKeys,
-                    notePrintOptions = notePrintOptionsAsState,
+                    notePrintOptions = notePrintOptions,
                     defaultColor = tunerPlotStyle.stringColor,
                     onDefaultColor = tunerPlotStyle.onStringColor,
                     inTuneColor = tunerPlotStyle.positiveColor,
@@ -301,128 +457,39 @@ fun InstrumentTunerPortrait(
                     onUnknownTuningColor = tunerPlotStyle.onInactiveStringColor,
                     fontSize = tunerPlotStyle.stringFontStyle.fontSize,
                     sidebarPosition = StringsSidebarPosition.End,
-                    sidebarWidth = noteWidthDp,
+                    sidebarWidth = rememberNoteWidth(musicalScale, notePrintOptions, tunerPlotStyle),
                     outline = if (data.stringsState.scrollMode == StringsScrollMode.Manual)
                         tunerPlotStyle.plotWindowOutlineDuringGesture
                     else
                         tunerPlotStyle.plotWindowOutline,
                     state = data.stringsState,
-                    onStringLongClicked = { key, note -> data.onStringLongClicked(key, note) },
-                    onStringClicked = { key, note -> data.onStringClicked(key, note) }
+                    onStringLongClicked = data::onStringLongClicked,
+                    onStringClicked = data::onStringClicked
                 )
             }
-            if (data.selectedNoteKey != null)  {
-                NoteLockedButton(
-                    note = data.targetNoteForLockButton,
-                    modifier = Modifier
-                        .padding(
-                            start = tunerPlotStyle.margin,
-                            end = noteWidthDp,
-                            top = tunerPlotStyle.margin - 4.dp,
-                            bottom = tunerPlotStyle.margin - 4.dp
-                        )
-                        .fillMaxWidth(),
-                    notePrintOptions = notePrintOptionsAsState,
-                    onClick = { data.onClearFixedTargetClicked() }
-                )
-            }
-            if (data.selectedNoteKey == null)  {
-                Spacer(Modifier.height(tunerPlotStyle.margin))
-            }
+        }
+    }
+}
 
-            // The readout or the graph in the same place, never both; a tap on either switches.
-            // While the phone sounds a note to tune against, that note is there instead.
-            val sounding = data.soundingNote
-            if (sounding != null) {
-                ToneSounding(
-                    note = sounding,
-                    notePrintOptions = notePrintOptionsAsState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.6f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { data.stopTone() }
-                        .padding(start = tunerPlotStyle.margin, end = tunerPlotStyle.margin, bottom = tunerPlotStyle.margin)
-                )
-            } else if (!showGraph) {
-                val readInKey by data.readInKey.collectAsStateWithLifecycle()
-                // Only the chromatic tuner transposes: a string is tuned to what it sounds.
-                val written = if (instrumentAsState.isChromatic)
-                    musicalScaleAsState.writtenNote(data.targetNote, readInKey) else null
-                TuningReadout(
-                    targetNote = written ?: data.targetNote,
-                    soundingNote = if (written != null) data.targetNote else null,
-                    keyName = if (written != null) stringResource(readInKey.nameResource) else null,
-                    cents = data.shownCents,
-                    tuningState = data.tuningState,
-                    toleranceInCents = toleranceInCentsAsState,
-                    notePrintOptions = notePrintOptionsAsState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.6f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { data.toggleReadoutAndGraph() }
-                        .padding(start = tunerPlotStyle.margin, end = tunerPlotStyle.margin, bottom = tunerPlotStyle.margin)
-                )
-            } else {
-                PitchHistory(
-                    state = data.pitchHistoryState,
-                    musicalScale = musicalScaleAsState,
-                    notePrintOptions = notePrintOptionsAsState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.6f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {
-                            // A finger's tap often drifts enough to count as a small
-                            // drag, which leaves the graph in its own zoom: a tap still
-                            // goes back to the readout, and ends that zoom on the way.
-                            scope.launch { data.pitchHistoryGestureBasedViewPort.finish() }
-                            data.toggleReadoutAndGraph()
-                        },
-                    gestureBasedViewPort = data.pitchHistoryGestureBasedViewPort,
-                    tuningState = data.tuningState,
-                    targetNote = data.targetNote,
-                    toleranceInCents = toleranceInCentsAsState,
-                    plotWindowPadding = DpRect(
-                        bottom = tunerPlotStyle.margin,
-                        top = 0.dp,
-                        left = tunerPlotStyle.margin,
-                        right = noteWidthDp
-                    ),
-                    lineWidth = tunerPlotStyle.plotLineWidth,
-                    lineColor = tunerPlotStyle.plotLineColor,
-                    lineWidthInactive = tunerPlotStyle.plotLineWidthInactive,
-                    lineColorInactive = tunerPlotStyle.inactiveColor,
-                    pointSize = tunerPlotStyle.plotPointSize,
-                    pointSizeInactive = tunerPlotStyle.plotPointSizeInactive,
-                    colorInTune = tunerPlotStyle.positiveColor,
-                    colorOutOfTune = tunerPlotStyle.negativeColor,
-                    colorInactive = tunerPlotStyle.inactiveColor,
-                    targetNoteLineWidth = tunerPlotStyle.targetNoteLineWith,
-                    colorOnInTune = tunerPlotStyle.onPositiveColor,
-                    colorOnOutOfTune = tunerPlotStyle.onNegativeColor,
-                    colorOnInactive = tunerPlotStyle.onInactiveColor,
-                    centDeviationStyle = tunerPlotStyle.toleranceTickFontStyle,
-                    //centDeviationColor = ,
-                    toleranceLineColor = tunerPlotStyle.toleranceColor,
-                    toleranceLabelStyle = tunerPlotStyle.toleranceTickFontStyle,
-                    toleranceLabelColor = tunerPlotStyle.toleranceColor,
-                    tickLineWidth = tunerPlotStyle.tickLineWidth,
-                    tickLineColor = tunerPlotStyle.tickLineColor,
-                    tickLabelStyle = tunerPlotStyle.stringFontStyle,
-                    plotWindowOutline = if (data.pitchHistoryGestureBasedViewPort.isActive)
-                        tunerPlotStyle.plotWindowOutlineDuringGesture
-                    else
-                        tunerPlotStyle.plotWindowOutline
-                )
-            }
+@Composable
+fun InstrumentTunerPortrait(
+    data: InstrumentTunerData,
+    modifier: Modifier = Modifier,
+    onInstrumentButtonClicked: () -> Unit = {},
+    scaleLine: @Composable () -> Unit = {},
+    tunerPlotStyle: TunerPlotStyle = TunerPlotStyle.create()
+) {
+    BoxWithConstraints(modifier = modifier) {
+        val stringsHeight = 0.4f * maxHeight
+        Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            TuningName(
+                data, onInstrumentButtonClicked,
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            )
+            ReadoutOrGraph(data, tunerPlotStyle, Modifier.fillMaxWidth().weight(1f))
+            Notes(data, stringsHeight, tunerPlotStyle, Modifier.fillMaxWidth())
+            scaleLine()
+            Spacer(Modifier.height(tunerPlotStyle.margin))
         }
     }
 }
@@ -432,199 +499,26 @@ fun InstrumentTunerLandscape(
     data: InstrumentTunerData,
     modifier: Modifier = Modifier,
     onInstrumentButtonClicked: () -> Unit = {},
+    scaleLine: @Composable () -> Unit = {},
     tunerPlotStyle: TunerPlotStyle = TunerPlotStyle.create()
 ) {
-    Row(
-        modifier = modifier.fillMaxSize()
-    ) {
-        val notePrintOptionsAsState by data.notePrintOptions.collectAsStateWithLifecycle()
-        val musicalScaleAsState by data.musicalScale.collectAsStateWithLifecycle()
-        val toleranceInCentsAsState by data.toleranceInCents.collectAsStateWithLifecycle()
-        val instrumentAsState by data.instrument.collectAsStateWithLifecycle()
-        val showGraph by data.showPitchGraph.collectAsStateWithLifecycle()
-        val noteNames by remember { derivedStateOf {
-            musicalScaleAsState.temperament.noteNames(musicalScaleAsState.rootNote)
-        }}
-//        val tickHeightPx = rememberTextLabelHeight(tunerPlotStyle.tickFontStyle)
-//        val tickHeightDp = with(LocalDensity.current) { tickHeightPx.toDp() }
-        val noteWidthDp = rememberMaxNoteSize(
-            notes = noteNames.notes,
-            notePrintOptions = notePrintOptionsAsState,
-            fontSize = tunerPlotStyle.stringFontStyle.fontSize,
-            octaveRange = musicalScaleAsState.getNote(
-                musicalScaleAsState.noteIndexBegin
-            ).octave..musicalScaleAsState.getNote(
-                musicalScaleAsState.noteIndexEnd - 1
-            ).octave
-        ).width + 8.dp + 4.dp
-        val scope = rememberCoroutineScope()
-        val scaleInvalid= remember(musicalScaleAsState, instrumentAsState) {
-            !checkInstrumentCompatibility(musicalScaleAsState, instrumentAsState)
-        }
-
-        // As in the approved sketch: what the pitch is doing on the left, the note and
-        // the strings on the right, each with its note names on its right-hand side.
-        Column(modifier = Modifier.weight(0.5f)) {
-            val sounding = data.soundingNote
-            if (sounding != null) {
-                ToneSounding(
-                    note = sounding,
-                    notePrintOptions = notePrintOptionsAsState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { data.stopTone() }
+    // What the pitch is doing on the left, the strings on the right.
+    BoxWithConstraints(modifier = modifier) {
+        val stringsHeight = 0.6f * maxHeight
+        Row(modifier = Modifier.fillMaxSize()) {
+            ReadoutOrGraph(data, tunerPlotStyle, Modifier.weight(0.5f).fillMaxHeight())
+            Column(
+                modifier = Modifier.weight(0.5f).fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                TuningName(
+                    data, onInstrumentButtonClicked,
+                    Modifier.fillMaxWidth().padding(start = tunerPlotStyle.margin, end = 16.dp, top = 8.dp)
                 )
-            } else if (!showGraph) {
-                val readInKey by data.readInKey.collectAsStateWithLifecycle()
-                // Only the chromatic tuner transposes: a string is tuned to what it sounds.
-                val written = if (instrumentAsState.isChromatic)
-                    musicalScaleAsState.writtenNote(data.targetNote, readInKey) else null
-                TuningReadout(
-                    targetNote = written ?: data.targetNote,
-                    soundingNote = if (written != null) data.targetNote else null,
-                    keyName = if (written != null) stringResource(readInKey.nameResource) else null,
-                    cents = data.shownCents,
-                    tuningState = data.tuningState,
-                    toleranceInCents = toleranceInCentsAsState,
-                    notePrintOptions = notePrintOptionsAsState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { data.toggleReadoutAndGraph() }
-                        .padding(start = tunerPlotStyle.margin, top = tunerPlotStyle.margin, bottom = tunerPlotStyle.margin)
-                )
-            } else {
-                PitchHistory(
-                    state = data.pitchHistoryState,
-                    musicalScale = musicalScaleAsState,
-                    notePrintOptions = notePrintOptionsAsState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {
-                            // A finger's tap often drifts enough to count as a small
-                            // drag, which leaves the graph in its own zoom: a tap still
-                            // goes back to the readout, and ends that zoom on the way.
-                            scope.launch { data.pitchHistoryGestureBasedViewPort.finish() }
-                            data.toggleReadoutAndGraph()
-                        },
-                    gestureBasedViewPort = data.pitchHistoryGestureBasedViewPort,
-                    tuningState = data.tuningState,
-                    targetNote = data.targetNote,
-                    toleranceInCents = toleranceInCentsAsState,
-                    plotWindowPadding = DpRect(
-                        bottom = tunerPlotStyle.margin,
-                        top = tunerPlotStyle.margin,
-                        left = tunerPlotStyle.margin,
-                        right = noteWidthDp
-                    ),
-                    lineWidth = tunerPlotStyle.plotLineWidth,
-                    lineColor = tunerPlotStyle.plotLineColor,
-                    lineWidthInactive = tunerPlotStyle.plotLineWidthInactive,
-                    lineColorInactive = tunerPlotStyle.inactiveColor,
-                    pointSize = tunerPlotStyle.plotPointSize,
-                    pointSizeInactive = tunerPlotStyle.plotPointSizeInactive,
-                    colorInTune = tunerPlotStyle.positiveColor,
-                    colorOutOfTune = tunerPlotStyle.negativeColor,
-                    colorInactive = tunerPlotStyle.inactiveColor,
-                    centDeviationStyle = tunerPlotStyle.toleranceTickFontStyle,
-                    //centDeviationColor = ,
-                    targetNoteLineWidth = tunerPlotStyle.targetNoteLineWith,
-                    colorOnInTune = tunerPlotStyle.onPositiveColor,
-                    colorOnOutOfTune = tunerPlotStyle.onNegativeColor,
-                    colorOnInactive = tunerPlotStyle.onInactiveColor,
-                    toleranceLineColor = tunerPlotStyle.toleranceColor,
-                    toleranceLabelStyle = tunerPlotStyle.toleranceTickFontStyle,
-                    toleranceLabelColor = tunerPlotStyle.toleranceColor,
-                    tickLineWidth = tunerPlotStyle.tickLineWidth,
-                    tickLineColor = tunerPlotStyle.tickLineColor,
-                    tickLabelStyle = tunerPlotStyle.stringFontStyle,
-                    plotWindowOutline = if (data.pitchHistoryGestureBasedViewPort.isActive)
-                        tunerPlotStyle.plotWindowOutlineDuringGesture
-                    else
-                        tunerPlotStyle.plotWindowOutline
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(tunerPlotStyle.margin))
-
-        Column(modifier = Modifier.weight(0.5f)) {
-            InstrumentButton(
-                iconResourceId = instrumentAsState.icon.resourceId,
-                name = instrumentAsState.getNameString(LocalContext.current),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = 0.dp,
-                        top = tunerPlotStyle.margin,
-                        end = noteWidthDp,
-                        bottom = 0.dp
-                    ),
-                outline = tunerPlotStyle.plotWindowOutline,
-                errorMessage = if (scaleInvalid)
-                    stringResource(id = R.string.incorrect_temperament)
-                else
-                    null,
-                onClick = onInstrumentButtonClicked
-
-            )
-
-            Strings(
-                strings = if (instrumentAsState.isChromatic) null else data.strings,
-                musicalScale = musicalScaleAsState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(top = tunerPlotStyle.margin),
-                tuningState = data.tuningState,
-                highlightedNoteKey = data.selectedNoteKey,
-                highlightedNote = data.targetNote,
-                notePrintOptions = notePrintOptionsAsState,
-                defaultColor = tunerPlotStyle.stringColor,
-                onDefaultColor = tunerPlotStyle.onStringColor,
-                inTuneColor = tunerPlotStyle.positiveColor,
-                onInTuneColor = tunerPlotStyle.onPositiveColor,
-                outOfTuneColor = tunerPlotStyle.negativeColor,
-                onOutOfTuneColor = tunerPlotStyle.onNegativeColor,
-                unknownTuningColor = tunerPlotStyle.inactiveStringColor,
-                onUnknownTuningColor = tunerPlotStyle.onInactiveStringColor,
-                fontSize = tunerPlotStyle.stringFontStyle.fontSize,
-                sidebarPosition = StringsSidebarPosition.End,
-                sidebarWidth = noteWidthDp,
-                outline = if (data.stringsState.scrollMode == StringsScrollMode.Manual)
-                    tunerPlotStyle.plotWindowOutlineDuringGesture
-                else
-                    tunerPlotStyle.plotWindowOutline,
-                state = data.stringsState,
-                onStringLongClicked = { key, note -> data.onStringLongClicked(key, note) },
-                onStringClicked = { key, note -> data.onStringClicked(key, note) }
-            )
-
-            if (data.selectedNoteKey != null)  {
-                NoteLockedButton(
-                    note = data.targetNoteForLockButton,
-                    modifier = Modifier
-                        .padding(
-                            end = noteWidthDp,
-                            top = tunerPlotStyle.margin - 4.dp,
-                            bottom = tunerPlotStyle.margin - 4.dp
-                        )
-                        .fillMaxWidth(),
-                    notePrintOptions = notePrintOptionsAsState,
-                    onClick = { data.onClearFixedTargetClicked() }
-                )
-            }
-            if (data.selectedNoteKey == null)  {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Notes(data, stringsHeight, tunerPlotStyle, Modifier.fillMaxWidth())
+                }
+                scaleLine()
                 Spacer(Modifier.height(tunerPlotStyle.margin))
             }
         }

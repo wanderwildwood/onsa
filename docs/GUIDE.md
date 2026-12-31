@@ -42,12 +42,28 @@ and says it confidently. Both are black here, and the reading is carried by wher
 needle sits against the center line — which is how a mechanical tuner did it before anyone
 had a color display.
 
-**A readout to tune by.** Below the strings, the note in large type, how many cents flat or
-sharp it is and which way to turn, and a scale from −50 to +50 cents with a dot where the pitch
-sits. It shows the middle of each half second's readings and redraws only when that moves three
-cents or more, so a held note holds still instead of flickering. When the string dies away the
-last reading stays, grayed. A tap swaps it for upstream's pitch graph, and a tap on the graph
-brings it back.
+**A quiet page to tune by.** The title is the instrument; a tap on it opens the list, with the
+tuning's name small beneath. Then the note in very large type, which way to turn and how many
+cents flat or sharp it is, and a line from −50 to +50 cents with a dot where the pitch sits and
+two marks for in tune. It shows the middle of each half second's readings and redraws only when
+that moves three cents or more, so a held note holds still instead of flickering. When the
+string dies away the last reading stays, marked as last heard. A tap swaps it for upstream's
+pitch graph, and a tap on the graph brings it back.
+
+**The strings in a row.** Each is a circle at the foot of the page: black for the one being
+heard, with a check under those last heard in tune. Tap one to listen for it alone, and again to
+listen for all of them; hold one to hear its note. An instrument with more strings than fit gets
+a list that scrolls. The chromatic tuner shows the note between its two neighbors; tap one to
+listen for it alone, and the same note an octave down and up appears at the ends.
+
+**A chime, if you want one.** Chime when in tune, in Settings, rings a soft bell in the
+string's own note once it has settled in tune, so you can look at the string and not the phone.
+It is off until you switch it on. Low strings ring an octave or two up, where a small speaker can
+be heard, and the tuner does not listen while the bell sounds.
+
+**The pitch and the temperament are in Settings.** So is the choice between sharps and flats.
+When the pitch is not A4 = 440 Hz, or the temperament not the equal one, that is shown under
+the strings, and a tap on it opens it. Scientific mode keeps upstream's bar for all three.
 
 **The screen stays on by default.** Upstream makes this a setting and defaults it off; it is
 still a setting, and it now starts on. A tuner sits on a music stand and is glanced at

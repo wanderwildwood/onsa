@@ -241,13 +241,19 @@ private fun resolveNoteProperties(
 
 private val musicalSymbolFont = FontFamily(Font(R.font.gonville))
 
+/** The octave's size beside its letter, unless a caller asks for another. */
+private const val OCTAVE_SCALE = 0.7f
+
 private fun createAnnotatedStringOfNote(
     properties: ResolvedNoteProperties,
     notePrintOptions: NotePrintOptions2,
     fontSize: TextUnit,
     fontWeight: FontWeight?,
-    withOctave: Boolean
+    withOctave: Boolean,
+    octaveScale: Float = OCTAVE_SCALE
 ): AnnotatedString {
+    // A smaller number is raised further, so its top stays level with the letter's.
+    val raise = if (octaveScale == OCTAVE_SCALE) 0.5f else 0.76f * (1f - octaveScale) / octaveScale
     return buildAnnotatedString {
         if (properties.modifier != NoteModifier.None && modifierPrefixStrings[properties.modifier] != "") {
             withStyle(
@@ -317,7 +323,7 @@ private fun createAnnotatedStringOfNote(
                 OctaveNotation.Helmholtz -> {
                     when {
                         properties.octave <= -1 -> {
-                            withStyle(SpanStyle(fontSize = fontSize * 0.7f)) {
+                            withStyle(SpanStyle(fontSize = fontSize * octaveScale)) {
                                 withStyle(SpanStyle(baselineShift = BaselineShift(-0.2f))) {
                                     append((-properties.octave + 2).toString())
                                 }
@@ -355,8 +361,8 @@ private fun createAnnotatedStringOfNote(
                         }
 
                         else -> {  // -> octave >= 6
-                            withStyle(SpanStyle(fontSize = fontSize * 0.7f, fontWeight = fontWeight)) {
-                                withStyle(SpanStyle(baselineShift = BaselineShift(0.5f))) {
+                            withStyle(SpanStyle(fontSize = fontSize * octaveScale, fontWeight = fontWeight)) {
+                                withStyle(SpanStyle(baselineShift = BaselineShift(raise))) {
                                     append((properties.octave - 3).toString())
                                 }
                             }
@@ -371,15 +377,15 @@ private fun createAnnotatedStringOfNote(
                             }
                         }
                         properties.octave <= 1 -> {
-                            withStyle(SpanStyle(fontSize = fontSize * 0.7f, fontWeight = fontWeight)) {
+                            withStyle(SpanStyle(fontSize = fontSize * octaveScale, fontWeight = fontWeight)) {
                                 withStyle(SpanStyle(baselineShift = BaselineShift(-0.2f))) {
                                     append((-properties.octave + 2).toString())
                                 }
                             }
                         }
                         else -> { // i.e. octave >= 4
-                            withStyle(SpanStyle(fontSize = fontSize * 0.7f, fontWeight = fontWeight)) {
-                                withStyle(SpanStyle(baselineShift = BaselineShift(0.5f))) {
+                            withStyle(SpanStyle(fontSize = fontSize * octaveScale, fontWeight = fontWeight)) {
+                                withStyle(SpanStyle(baselineShift = BaselineShift(raise))) {
                                     append((properties.octave - 3).toString())
                                 }
                             }
@@ -387,8 +393,8 @@ private fun createAnnotatedStringOfNote(
                     }
                 }
                 OctaveNotation.Scientific -> {
-                    withStyle(SpanStyle(fontSize = fontSize * 0.7f, fontWeight = fontWeight)) {
-                        withStyle(SpanStyle(baselineShift = BaselineShift(0.5f))) {
+                    withStyle(SpanStyle(fontSize = fontSize * octaveScale, fontWeight = fontWeight)) {
+                        withStyle(SpanStyle(baselineShift = BaselineShift(raise))) {
                             append(properties.octave.toString())
                         }
                     }
@@ -429,7 +435,8 @@ fun Note(
     fontSize: TextUnit = TextUnit.Unspecified,
     fontWeight: FontWeight? = null,
     color: Color = Color.Unspecified,
-    style: TextStyle? = null
+    style: TextStyle? = null,
+    octaveScale: Float = OCTAVE_SCALE
 ) {
     val resources = LocalResources.current
     val fontSizeResolved = fontSize.takeOrElse {
@@ -450,8 +457,8 @@ fun Note(
         )
     }
 
-    val noteAsString = remember(musicalNote, notePrintOptions, fontSizeResolved, fontWeightResolved, withOctave) {
-        createAnnotatedStringOfNote(properties, notePrintOptions, fontSizeResolved, fontWeightResolved, withOctave)
+    val noteAsString = remember(musicalNote, notePrintOptions, fontSizeResolved, fontWeightResolved, withOctave, octaveScale) {
+        createAnnotatedStringOfNote(properties, notePrintOptions, fontSizeResolved, fontWeightResolved, withOctave, octaveScale)
     }
 
     TextMMD(text = noteAsString, modifier = modifier, color = colorResolved)

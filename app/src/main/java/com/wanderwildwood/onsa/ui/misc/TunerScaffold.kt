@@ -61,6 +61,7 @@ fun TunerScaffold(
     showPreferenceButton: Boolean = true,
     onPreferenceButtonClicked: () -> Unit = {},
     title: String = stringResource(id = R.string.app_name),
+    titleContent: (@Composable () -> Unit)? = null, // in place of the title's text
     defaultModeTools: @Composable (RowScope.() -> Unit) = {}, // tools extra to preference in non-action mode
     actionModeActive: Boolean = false,
     actionModeTitle: String = "",
@@ -85,6 +86,8 @@ fun TunerScaffold(
                 title = {
                     if (actionModeActive)
                         TextMMD(actionModeTitle)
+                    else if (titleContent != null)
+                        titleContent()
                     else
                         TextMMD(title)
                 },

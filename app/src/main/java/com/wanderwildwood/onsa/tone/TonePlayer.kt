@@ -7,7 +7,7 @@ import android.os.SystemClock
 import android.util.Log
 
 /**
- * Plays a [ToneSynth] through the speaker until it is stopped or [MOST_MS] has gone by.
+ * Plays a [ToneSynth], or a [BellSynth], through the speaker until it is stopped or [MOST_MS] has gone by.
  *
  * One thread writes the sound a chunk at a time, the way the metronome's does. Each start is
  * a run of its own: stopping, or starting another note, ends the run before it, which fades
@@ -20,14 +20,17 @@ class TonePlayer {
 
     val playing get() = run?.live == true
 
-    /** Starts [hz], ending whatever was sounding. [onEnded] is called from the audio thread when this run is over. */
-    fun start(hz: Float, onEnded: () -> Unit = {}) {
+    /** Starts a held note at [hz], ending whatever was sounding. [onEnded] is called from the audio thread when this run is over. */
+    fun start(hz: Float, onEnded: () -> Unit = {}) = start(ToneSynth(RATE, hz), onEnded)
+
+    /** Starts [sound] the same way. */
+    fun start(sound: ToneSource, onEnded: () -> Unit) {
         stop()
         val mine = Run()
         run = mine
         Thread({
             try {
-                play(mine, hz)
+                play(mine, sound)
             } catch (e: Exception) {
                 // No speaker to be had: the tone is silent, and the tuner comes back as if it had ended.
                 Log.w("Tone", "the tone could not be played", e)
@@ -43,7 +46,7 @@ class TonePlayer {
         run = null
     }
 
-    private fun play(mine: Run, hz: Float) {
+    private fun play(mine: Run, synth: ToneSource) {
         val minBytes = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
         val track = AudioTrack.Builder()
             .setAudioAttributes(
@@ -63,7 +66,6 @@ class TonePlayer {
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         try {
-            val synth = ToneSynth(RATE, hz)
             val out = FloatArray(CHUNK)
             val until = SystemClock.elapsedRealtime() + MOST_MS
             track.play()

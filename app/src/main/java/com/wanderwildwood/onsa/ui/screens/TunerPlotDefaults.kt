@@ -79,7 +79,7 @@ data class TunerPlotStyle(
             stringColor: Color = MaterialTheme.colorScheme.inverseSurface,
             onNegativeColor: Color = MaterialTheme.tunerColors.onNegative,
             onPositiveColor: Color = MaterialTheme.tunerColors.onPositive,
-            onInactiveColor: Color = MaterialTheme.colorScheme.onSurface,
+            onInactiveColor: Color = MaterialTheme.colorScheme.surface,
             onInactiveStringColor: Color = MaterialTheme.colorScheme.onPrimary,
             onStringColor: Color = MaterialTheme.colorScheme.inverseOnSurface,
             targetNoteLineWith: Dp = 2.dp,

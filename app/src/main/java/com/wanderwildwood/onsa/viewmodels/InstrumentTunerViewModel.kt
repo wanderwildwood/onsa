@@ -20,7 +20,9 @@ package com.wanderwildwood.onsa.viewmodels
 
 import com.wanderwildwood.onsa.ui.tuning.tunedAfter
 import com.wanderwildwood.onsa.notedetection.MicInput
+import com.wanderwildwood.onsa.tone.BellSynth
 import com.wanderwildwood.onsa.tone.TonePlayer
+import com.wanderwildwood.onsa.ui.tuning.ChimeGate
 import kotlinx.coroutines.Dispatchers
 import com.wanderwildwood.onsa.notenames.ReadInKey
 import kotlinx.coroutines.flow.map
@@ -78,6 +80,10 @@ class InstrumentTunerViewModel @Inject constructor (
 
     private var autodetectedTargetNote = musicalScale.value.referenceNote
     private var currentSmoothedFrequency = musicalScale.value.referenceFrequency
+
+    /** False until a first pitch arrives: [currentSmoothedFrequency] is then only a stand-in, and
+     * judging it would show A4 as heard in tune (and ring the bell for it) in a silent room. */
+    private var heardAny = false
 
     override var pitchHistoryState: PitchHistoryState = PitchHistoryState(
         computePitchHistorySize()
@@ -150,6 +156,7 @@ class InstrumentTunerViewModel @Inject constructor (
         val scale = musicalScale.value
         val index = scale.getNoteIndex2(note)
         if (index == Int.MAX_VALUE) return
+        stopChime()
         if (!MicInput.debugFlag(MicInput.LISTEN_TO_TONE_NAME)) tuner.disconnect()
         soundingNote = note
         val mine = ++toneRun
@@ -172,7 +179,44 @@ class InstrumentTunerViewModel @Inject constructor (
         if (tunerWanted) tuner.connect()
     }
 
+    // The bell when a note comes in tune. The mic is off while it rings, as for the held note:
+    // the tuner would hear the bell in place of the string.
+    private val bell = TonePlayer()
+    private val chimeGate = ChimeGate()
+    private var chiming = false
+    private var chimeRun = 0
+
+    private fun chimeIfInTune(reading: ShownReading) {
+        // Asked even while the bell is off, so switching it on does not ring for an old note.
+        if (!chimeGate.offer(reading) || !pref.chime.value || soundingNote != null) return
+        val scale = musicalScale.value
+        val index = scale.getNoteIndex2(reading.targetNote)
+        if (index == Int.MAX_VALUE) return
+        if (!MicInput.debugFlag(MicInput.LISTEN_TO_TONE_NAME)) tuner.disconnect()
+        chiming = true
+        val mine = ++chimeRun
+        val sound = BellSynth(TonePlayer.RATE, scale.getNoteFrequency(index))
+        MicInput.logTone(sound.hz)
+        bell.start(sound) {
+            viewModelScope.launch(Dispatchers.Main) {
+                // The last of it is still on its way out of the speaker.
+                delay(CHIME_TAIL_MS)
+                if (mine == chimeRun) {
+                    chiming = false
+                    if (tunerWanted && soundingNote == null) tuner.connect()
+                }
+            }
+        }
+    }
+
+    private fun stopChime() {
+        chimeRun++
+        chiming = false
+        bell.stop()
+    }
+
     override fun onCleared() {
+        bell.stop()
         tone.stop()
         super.onCleared()
     }
@@ -197,6 +241,7 @@ class InstrumentTunerViewModel @Inject constructor (
                     MicInput.logHeard(result.smoothedFrequency)
                     pitchHistoryState.record(result.smoothedFrequency)
                     currentSmoothedFrequency = result.smoothedFrequency
+                    heardAny = true
 
                     val noteBefore = liveTargetNote
                     result.target?.let { tuningTarget ->
@@ -237,6 +282,8 @@ class InstrumentTunerViewModel @Inject constructor (
                     StringWithInfo(note, index) //, musicalScale.value.getNoteIndex(note))
                 }.toImmutableList()
                 tunedStringKeys = emptySet()
+                // A string picked on one instrument says nothing about the next.
+                if (selectedNoteKey != null) onClearFixedTargetClicked()
             }
         }
         // Another reference pitch or temperament: what was in tune before no longer is.
@@ -247,13 +294,15 @@ class InstrumentTunerViewModel @Inject constructor (
     override fun startTuner() {
         tunerWanted = true
         // Not while the phone itself is sounding a note; [toneEnded] connects it then.
-        if (soundingNote == null) tuner.connect()
+        if (soundingNote == null && !chiming) tuner.connect()
         if (shownClock?.isActive != true) {
             shownClock = viewModelScope.launch {
                 while (isActive) {
                     delay(ShownReadingGate.INTERVAL_MS)
-                    shownGate.offer(windowReading())
+                    val reading = windowReading()
+                    shownGate.offer(reading)
                     heard.clear()
+                    if (!chiming) chimeIfInTune(reading)
                     shownGate.take()?.let { show(it) }
                 }
             }
@@ -263,6 +312,7 @@ class InstrumentTunerViewModel @Inject constructor (
         tunerWanted = false
         // Leaving the screen ends the tone with it: nothing else would say it is still sounding.
         if (soundingNote != null) { tone.stop(); toneRun++; soundingNote = null }
+        stopChime()
         tuner.disconnect()
         shownClock?.cancel()
         shownClock = null
@@ -341,7 +391,9 @@ class InstrumentTunerViewModel @Inject constructor (
 
     /** Only provide the timeWithoutFreqDetectionResult if available */
     private fun resetTuningState(timeSinceThereIsNoFrequencyDetectionResult: Float? = null) {
-        liveTuningState = if (timeSinceThereIsNoFrequencyDetectionResult == null
+        liveTuningState = if (!heardAny) {
+            TuningState.Unknown
+        } else if (timeSinceThereIsNoFrequencyDetectionResult == null
             && liveTuningState == TuningState.Unknown) {
             TuningState.Unknown
         } else if (timeSinceThereIsNoFrequencyDetectionResult != null
@@ -366,6 +418,8 @@ class InstrumentTunerViewModel @Inject constructor (
 
     companion object {
         const val DURATION_FOR_MARKING_NOTEDETECTION_AS_INACTIVE = 0.5f // in seconds
+
+        private const val CHIME_TAIL_MS = 150L
     }
 
 }

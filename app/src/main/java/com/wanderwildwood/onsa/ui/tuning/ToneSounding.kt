@@ -41,7 +41,8 @@ fun ToneSounding(
                 notePrintOptions = notePrintOptions,
                 fontSize = noteSize,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                octaveScale = 0.42f
             )
             TextMMD(text = stringResource(R.string.tone_sounding), fontSize = lineSize, fontWeight = FontWeight.Bold)
             TextMMD(

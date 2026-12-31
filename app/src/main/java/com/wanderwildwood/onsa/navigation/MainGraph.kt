@@ -151,7 +151,6 @@ fun NavGraphBuilder.mainGraph(
                 canNavigateUp = false,
                 onNavigateUpClicked = onNavigateUpClicked,
                 onPreferenceButtonClicked = { controller.navigate(PreferencesGraphRoute) },
-                onSharpFlatClicked = { preferences.switchEnharmonicPreference() },
                 onReferenceNoteClicked = {
                     controller.navigate(
                         // provided by musicalScalePropertiesGraph

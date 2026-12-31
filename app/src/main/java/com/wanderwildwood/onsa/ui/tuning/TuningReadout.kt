@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
@@ -48,8 +47,8 @@ private const val SCALE_CENTS = 50
 
 /**
  * The reading in large type, for a phone on a music stand: the note aimed at, how many cents
- * off it is and which way to turn, and a scale from -50 to +50 cents with a dot where the
- * pitch sits. It grows to fill the space it is given. When the string dies away the last
+ * off it is and which way to turn, and a line from -50 to +50 cents with a dot where the
+ * pitch sits between two marks for in tune. It grows to fill the space it is given. When the string dies away the last
  * reading stays, so it can still be read after the note has gone, and it is plainly an old one:
  * the panel has no gray to speak of (the theme's faint ink is the full ink), so the note loses
  * its bold, the dot on the scale turns hollow, and the line says "last heard".
@@ -63,7 +62,8 @@ fun TuningReadout(
     notePrintOptions: NotePrintOptions2,
     modifier: Modifier = Modifier,
     soundingNote: MusicalNote? = null,
-    keyName: String? = null
+    keyName: String? = null,
+    isString: Boolean = false
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
     val faint = MaterialTheme.colorScheme.outline
@@ -74,11 +74,14 @@ fun TuningReadout(
 
     BoxWithConstraints(modifier = modifier) {
         val h = maxHeight
-        val lineSize = (h.value * 0.12f).coerceIn(20f, 30f).sp
-        val scaleHeight = (h * 0.16f).coerceIn(36.dp, 64.dp)
+        val lineSize = (h.value * 0.1f).coerceIn(18f, 23f).sp
+        val scaleHeight = (h * 0.14f).coerceIn(28.dp, 40.dp)
         val sounding = soundingNote != null && keyName != null
-        val line = readoutLine(cents, inTune, old)
+        val line = readoutLine(cents, inTune, old, isString)
         val hint = stringResource(R.string.readout_tap_for_graph)
+        // Until something is heard there is room to say what a tap and a hold do; after that
+        // the reading has the page to itself.
+        val showHint = cents == null && !sounding
         // The words come first and the note takes what they leave: at a large text size, or in a
         // wide font that breaks the hint into two lines, the hint was cut off at the bottom.
         val measurer = rememberTextMeasurer()
@@ -88,10 +91,10 @@ fun TuningReadout(
         fun heightOf(text: String, style: TextStyle) =
             measurer.measure(text, style, constraints = Constraints(maxWidth = width)).size.height
         val words = heightOf(line, textStyle.copy(fontSize = lineSize, fontWeight = FontWeight.Bold)) +
-            if (sounding) heightOf(line, textStyle.copy(fontSize = lineSize * 0.8f))
-            else heightOf(hint, MaterialTheme.typography.bodySmall)
+            (if (sounding) heightOf(line, textStyle.copy(fontSize = lineSize * 0.8f)) else 0) +
+            if (showHint) heightOf(hint, MaterialTheme.typography.bodySmall) else 0
         val noteSize = with(density) {
-            val wanted = (h.value * 0.42f).coerceIn(40f, 120f).sp
+            val wanted = (h.value * 0.48f).coerceIn(40f, 150f).sp
             val room = (h.toPx() - words - scaleHeight.toPx()).coerceAtLeast(0f) / NOTE_HEIGHT
             if (wanted.toPx() <= room) wanted else room.coerceAtLeast(32.dp.toPx()).toSp()
         }
@@ -104,8 +107,9 @@ fun TuningReadout(
                 targetNote,
                 notePrintOptions = notePrintOptions,
                 fontSize = noteSize,
-                fontWeight = if (old) FontWeight.Normal else FontWeight.Bold,
-                color = color
+                fontWeight = if (old || cents == null) FontWeight.Normal else FontWeight.Bold,
+                color = color,
+                octaveScale = 0.42f
             )
             // A transposing instrument: [targetNote] is the written note, and what it sounds
             // is said under it, so nobody takes the big letter for concert pitch.
@@ -134,14 +138,12 @@ fun TuningReadout(
                 hollow = old,
                 toleranceInCents = toleranceInCents,
                 ink = color,
-                faint = faint,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(scaleHeight)
                     .padding(horizontal = 8.dp)
             )
-            // With the sounding note's line in, there is no room left for the hint: it gives way.
-            if (!sounding) TextMMD(
+            if (showHint) TextMMD(
                 text = hint,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall,
@@ -152,17 +154,17 @@ fun TuningReadout(
 }
 
 @Composable
-private fun readoutLine(cents: Int?, inTune: Boolean, old: Boolean): String = when {
+private fun readoutLine(cents: Int?, inTune: Boolean, old: Boolean, isString: Boolean): String = when {
     cents == null -> stringResource(R.string.readout_listening)
     old && inTune -> stringResource(R.string.readout_last_in_tune)
     old && cents < 0 -> stringResource(R.string.readout_last_flat, abs(cents))
     old -> stringResource(R.string.readout_last_sharp, cents)
-    inTune -> stringResource(R.string.readout_in_tune, if (cents == 0) "0" else "%+d".format(cents))
-    cents < 0 -> stringResource(R.string.readout_flat, abs(cents))
-    else -> stringResource(R.string.readout_sharp, cents)
+    inTune -> stringResource(R.string.readout_in_tune)
+    cents < 0 -> stringResource(if (isString) R.string.readout_flat_string else R.string.readout_flat, abs(cents))
+    else -> stringResource(if (isString) R.string.readout_sharp_string else R.string.readout_sharp, cents)
 }
 
-/** A row of ticks from -50 to +50 cents, the tolerance as a band around the center line, and
+/** A line from -50 to +50 cents, two marks for the tolerance each side of its middle, and
  * a dot for the pitch; past the end of the scale the dot becomes an arrow at that end. A
  * [hollow] dot or arrow is an old reading: only its outline is drawn. */
 @Composable
@@ -171,7 +173,6 @@ private fun CentsScale(
     hollow: Boolean,
     toleranceInCents: Int,
     ink: Color,
-    faint: Color,
     modifier: Modifier = Modifier
 ) {
     val paper = MaterialTheme.colorScheme.surface
@@ -181,36 +182,19 @@ private fun CentsScale(
         val right = size.width - size.height / 2
         fun x(c: Float) = left + (c + SCALE_CENTS) / (2f * SCALE_CENTS) * (right - left)
 
-        val band = toleranceInCents.coerceIn(0, SCALE_CENTS).toFloat()
-        if (band > 0f) {
-            drawRect(
-                faint.copy(alpha = 0.35f),
-                topLeft = Offset(x(-band), 0f),
-                size = Size(x(band) - x(-band), size.height)
-            )
-        }
-        drawLine(ink, Offset(left, midY), Offset(right, midY), strokeWidth = 2.dp.toPx())
-        for (c in -SCALE_CENTS..SCALE_CENTS step 10) {
-            val tall = when {
-                c == 0 -> size.height / 2
-                c % 25 == 0 -> size.height / 3
-                else -> size.height / 6
-            }
-            drawLine(
-                ink, Offset(x(c.toFloat()), midY - tall), Offset(x(c.toFloat()), midY + tall),
-                strokeWidth = if (c == 0) 3.dp.toPx() else 1.5.dp.toPx()
-            )
-        }
-        for (c in listOf(-25, 25)) {
-            drawLine(
-                ink, Offset(x(c.toFloat()), midY - size.height / 3),
-                Offset(x(c.toFloat()), midY + size.height / 3), strokeWidth = 1.5.dp.toPx()
-            )
-        }
+        val stroke = 2.dp.toPx()
+        drawLine(ink, Offset(left, midY), Offset(right, midY), strokeWidth = stroke)
+        fun mark(atX: Float, half: Float) =
+            drawLine(ink, Offset(atX, midY - half), Offset(atX, midY + half), strokeWidth = stroke)
+        mark(left, size.height * 0.2f)
+        mark(right, size.height * 0.2f)
+        val tolerance = toleranceInCents.coerceIn(0, SCALE_CENTS).toFloat()
+        mark(x(-tolerance), size.height * 0.42f)
+        mark(x(tolerance), size.height * 0.42f)
 
         if (cents == null)
             return@Canvas
-        val r = size.height * 0.28f
+        val r = size.height * 0.3f
         val outline = Stroke(width = 2.5.dp.toPx())
         val ground = if (hollow) paper else ink
         if (abs(cents) <= SCALE_CENTS) {

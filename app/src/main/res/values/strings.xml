@@ -59,16 +59,25 @@
     <string name="scientific_mode">Scientific mode</string>
     <string name="tolerance_in_cents">Tolerance</string>
     <string name="readout_listening">listening…</string>
-    <string name="readout_in_tune">in tune · %1$s ¢</string>
+    <string name="readout_in_tune">in tune</string>
     <string name="readout_tap_for_graph">tap for the graph · hold a note to hear it</string>
-    <string name="readout_flat">%1$d ¢ flat · tune up</string>
-    <string name="readout_sharp">%1$d ¢ sharp · tune down</string>
+    <!-- For a string: which way to turn its peg. -->
+    <string name="readout_flat_string">tighten · %1$d cents flat</string>
+    <string name="readout_sharp_string">loosen · %1$d cents sharp</string>
+    <!-- For the chromatic tuner, which may be hearing a flute or a voice. -->
+    <string name="readout_flat">tune up · %1$d cents flat</string>
+    <string name="readout_sharp">tune down · %1$d cents sharp</string>
     <!-- The reading that stays after the note has gone. -->
     <string name="readout_last_in_tune">last heard · in tune</string>
-    <string name="readout_last_flat">last heard · %1$d ¢ flat</string>
-    <string name="readout_last_sharp">last heard · %1$d ¢ sharp</string>
+    <string name="readout_last_flat">last heard · %1$d cents flat</string>
+    <string name="readout_last_sharp">last heard · %1$d cents sharp</string>
     <!-- Read out for a string's label that carries the tick. -->
     <string name="string_tuned">in tune when last heard</string>
+    <!-- One note held as the target: "only D3 · tap for all strings"; the note goes between the two. -->
+    <string name="locked_only">only\u0020</string>
+    <string name="locked_free_string">\u0020· tap for all strings</string>
+    <string name="locked_free_note">\u0020· tap for any note</string>
+    <string name="chime_in_tune">Chime when in tune</string>
     <string name="tolerance_summary" translatable="false">±%d ¢</string>
     <string name="expert">Expert</string>
     <string name="basic">Basic</string>

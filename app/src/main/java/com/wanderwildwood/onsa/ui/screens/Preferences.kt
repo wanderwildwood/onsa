@@ -207,6 +207,14 @@ fun Preferences(
                 )
             }
             item {
+                val chime by pref.chime.collectAsStateWithLifecycle()
+                SwitchPreference(
+                    name = stringResource(id = R.string.chime_in_tune),
+                    checked = chime,
+                    onCheckChange = { pref.writeChime(it) }
+                )
+            }
+            item {
                 SwitchPreference(
                     name = stringResource(id = R.string.prefer_flat),
                     checked = notePrintOptions.enharmonicVariant == 1,

@@ -4,6 +4,14 @@ import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
 
+/** A sound made as it plays, until it has faded out. */
+interface ToneSource {
+    /** True once there is nothing more to hear. */
+    val silent: Boolean
+    fun release()
+    fun fill(out: FloatArray, n: Int = out.size)
+}
+
 /**
  * A steady note to tune against by ear, made from nothing: no sound files.
  *
@@ -18,7 +26,7 @@ import kotlin.math.sin
  *
  * Plain arithmetic with no Android in it.
  */
-class ToneSynth(private val rate: Int, val hz: Float) {
+class ToneSynth(private val rate: Int, val hz: Float) : ToneSource {
     /** How much of each overtone, the fundamental first. */
     val partials: FloatArray = partialsFor(hz)
     private val scale = LEVEL / partials.sum()
@@ -29,14 +37,14 @@ class ToneSynth(private val rate: Int, val hz: Float) {
     private val ramp = 1f / (RAMP_SECONDS * rate)
 
     /** True once a [release] has faded all the way out. */
-    var silent = false
+    override var silent = false
         private set
 
     /** Fades out from the next sample on. */
-    fun release() { releasing = true }
+    override fun release() { releasing = true }
 
     /** Writes the next [n] samples into [out], each from -1 to 1. */
-    fun fill(out: FloatArray, n: Int = out.size) {
+    override fun fill(out: FloatArray, n: Int) {
         for (i in 0 until n) {
             if (releasing) {
                 gain -= ramp
