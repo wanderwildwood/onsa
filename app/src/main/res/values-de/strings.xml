@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tuner</string>
+    <!--    <string name="percent">%d&#x200A;\%</string>-->
+    <string name="windowing_function">Fensterfunktion</string>
+    <string name="window_hamming">Hamming-Fenster</string>
+    <string name="window_hann">Hann-Fenster</string>
+    <string name="no_window">Keine Fensterfunktion</string>
+    <string name="appearance">Erscheinungsbild</string>
+    <string name="dark_appearance">Dunkles Erscheinungsbild</string>
+    <string name="light_appearance">Helles Erscheinungsbild</string>
+    <string name="system_appearance">Erscheinungsbild folgt den Systemeinstellungen</string>
+    <string name="dark_appearance_short">Dunkel</string>
+    <string name="light_appearance_short">Hell</string>
+    <string name="system_appearance_short">Automatisch</string>
+    <string name="settings">Einstellungen</string>
+    <string name="overlap">Fensterüberlappung</string>
+    <string name="window_size">Fenstergröße</string>
+    <string name="minimum_frequency">"Minimale Frequenz: "</string>
+    <string name="pitch_history_duration">Dauer der Tonhöhenhistorie</string>
+    <string name="pitch_history_num_faulty_values">Sprung zu neuer Tonhöhe</string>
+    <plurals name="pitch_history_num_faulty_values_summary">
+        <item quantity="one">Direkt zum neuen Tonhöhenergebnis springen</item>
+        <item quantity="other">Nach %d ähnlichen Tonhöhenergebnissen</item>
+    </plurals>
+    <string name="num_moving_average">Gleitender Mittelwert</string>
+    <plurals name="num_moving_average_summary">
+        <item quantity="one">Keine Mittelung</item>
+        <item quantity="other">Mittelung über %d Tonhöhenergebnisse</item>
+    </plurals>
+    <string name="about">Über</string>
+    <string name="about_title">Tuner %1$s</string>
+    <!-- About: the short description shown above the drawers -->
+    <string name="about_what">Ein Stimmgerät, chromatisch oder nach Instrument, mit Tonhöhenverlauf, Cent-Anzeige und Temperaturen weit jenseits der gleichstufigen, und einem Metronom nur einen Tipp entfernt. „Gestimmt“ liest sich daran ab, wo die Nadel auf der Mittellinie steht, nie an einer Farbe.</string>
+    <string name="about_close">Schließen</string>
+    <string name="about_licence">GNU General Public License v3 oder später</string>
+    <string name="about_after">Nach Tuner von Michael Moessner. Banjo-Stimmungen von carefulcarpenter.</string>
+    <string name="reset_all_settings">Alle Einstellungen zurücksetzen</string>
+    <!-- What the row says once it is armed. The warning takes the dash and the question
+         follows a semicolon; an armed row disarms itself after six seconds. -->
+    <string name="reset_all_settings_armed">Alle Einstellungen zurücksetzen — jede kehrt in den Auslieferungszustand zurück; erneut tippen</string>
+    <string name="yes">Ja</string>
+    <string name="no">Nein</string>
+    <string name="autocorrelation">Autokorrelation</string>
+    <string name="pitch_history">Tonhöhenhistorie</string>
+    <string name="spectrum">Spektrum</string>
+    <string name="keep_screen_on">Bildschirm eingeschaltet lassen</string>
+    <string name="turn_with_phone">Mit dem Telefon seitwärts drehen</string>
+    <string name="display_on_lock_screen">Auf dem Sperrbildschirm anzeigen</string>
+    <string name="samples">Abtastwerte</string>
+    <string name="scientific_mode">Wissenschaftlicher Modus</string>
+    <string name="tolerance_in_cents">Toleranz</string>
+    <string name="readout_listening">höre zu…</string>
+    <string name="readout_in_tune">gestimmt</string>
+    <string name="readout_tap_for_graph">tippen für den Verlauf · Note halten zum Hören</string>
+    <!-- For a string: which way to turn its peg. -->
+    <string name="readout_flat_string">fester ziehen · %1$d Cents zu tief</string>
+    <string name="readout_sharp_string">lockern · %1$d Cents zu hoch</string>
+    <!-- For the chromatic tuner, which may be hearing a flute or a voice. -->
+    <string name="readout_flat">höher stimmen · %1$d Cents zu tief</string>
+    <string name="readout_sharp">tiefer stimmen · %1$d Cents zu hoch</string>
+    <!-- The reading that stays after the note has gone. -->
+    <string name="readout_last_in_tune">zuletzt gehört · gestimmt</string>
+    <string name="readout_last_flat">zuletzt gehört · %1$d Cents zu tief</string>
+    <string name="readout_last_sharp">zuletzt gehört · %1$d Cents zu hoch</string>
+    <!-- Read out for a string's label that carries the tick. -->
+    <string name="string_tuned">beim letzten Hören gestimmt</string>
+    <!-- One note held as the target: "only D3 · tap for all strings"; the note goes between the two. -->
+    <string name="locked_only">nur\u0020</string>
+    <string name="locked_free_string">\u0020· tippen für alle Saiten</string>
+    <string name="locked_free_note">\u0020· tippen für jeden Ton</string>
+    <string name="chime_in_tune">Klingeln, wenn gestimmt</string>
+    <string name="expert">Experte</string>
+    <string name="basic">Einfach</string>
+    <string name="others">Sonstige</string>
+    <string name="chromatic">Chromatisch</string>
+    <string name="guitar_eadgbe">6-saitige Gitarre</string>
+    <string name="bass_eadg">4-saitiger Bass</string>
+    <string name="bass_beadg">5-saitiger Bass</string>
+    <string name="ukulele_gcea">Ukulele</string>
+    <!-- Instrument rows that hold more than one tuning; the tunings are listed on the instrument's own page -->
+    <string name="instrument_guitar">Gitarre</string>
+    <string name="instrument_bass">Bass</string>
+    <string name="instrument_banjo">Banjo</string>
+    <!-- The standard guitar tuning, as it is named among the guitar's other tunings -->
+    <string name="tuning_standard">Standard</string>
+    <string name="guitar_drop_d">Gitarre, Drop D</string>
+    <string name="guitar_d_standard">Gitarre, D-Standard</string>
+    <string name="guitar_half_step_down">Gitarre, einen Halbton tiefer</string>
+    <string name="guitar_dadgad">Gitarre, DADGAD</string>
+    <string name="guitar_open_d">Gitarre, Open D</string>
+    <string name="guitar_open_g">Gitarre, Open G</string>
+    <string name="guitar_open_e">Gitarre, Open E</string>
+    <!-- Under an instrument row in the list: how many tunings its page holds -->
+    <plurals name="instrument_num_tunings">
+        <item quantity="one">%d Stimmung</item>
+        <item quantity="other">%d Stimmungen</item>
+    </plurals>
+    <!-- The instrument choice in the instrument editor -->
+    <string name="instrument_group">Instrument</string>
+    <string name="instrument_group_none">Eigenständig</string>
+    <string name="pick_instrument_group">Stimmung welches Instruments?</string>
+    <string name="banjo_open_g">Banjo, Open G</string>
+    <string name="banjo_g_minor">Banjo, G-Moll</string>
+    <string name="banjo_sawmill">Banjo, Sawmill</string>
+    <string name="banjo_double_c">Banjo, Double C</string>
+    <string name="banjo_open_c">Banjo, Open C</string>
+    <string name="banjo_drop_c">Banjo, Drop C</string>
+    <string name="banjo_c_minor">Banjo, C-Moll</string>
+    <string name="banjo_open_d">Banjo, Open D</string>
+    <string name="banjo_d_minor">Banjo, D-Moll</string>
+    <string name="banjo_double_d">Banjo, Double D</string>
+    <string name="banjo_open_a">Banjo, Open A</string>
+    <string name="c_note_name">C</string>
+    <string name="d_note_name">D</string>
+    <string name="e_note_name">E</string>
+    <string name="f_note_name">F</string>
+    <string name="g_note_name">G</string>
+    <string name="a_note_name">A</string>
+    <string name="b_note_name">B</string>
+    <string name="bflat_note_name">-</string>
+    <string name="c_solfege">Do</string>
+    <string name="d_solfege">Re</string>
+    <string name="e_solfege">Mi</string>
+    <string name="f_solfege">Fa</string>
+    <string name="g_solfege">Sol</string>
+    <string name="a_solfege">La</string>
+    <string name="b_solfege">Si</string>
+    <string name="notation">Notation</string>
+    <string name="notation_regional">Regional</string>
+    <string name="notation_regional_description">C-D-E-…-B</string>
+    <string name="notation_solfege">Solfège</string>
+    <string name="notation_solfege_description">Do-Re-Mi-…-Si</string>
+    <string name="notation_international">International</string>
+    <string name="notation_international_description">C-D-E-…-B</string>
+    <string name="violin_gdae">Violine</string>
+    <string name="abort">Abbrechen</string>
+    <string name="instrument_name">Instrumentname</string>
+    <string name="add_note">Note hinzufügen</string>
+    <string name="delete_note">Note löschen</string>
+    <string name="lately_detected_notes">Zuletzt erkannte Töne</string>
+    <string name="done">Fertig</string>
+    <string name="edit_instrument">Instrument bearbeiten</string>
+    <string name="predefined_items">Standard</string>
+    <string name="custom_item">Benutzerdefiniert</string>
+    <string name="file_empty">Datei ist leer: %s</string>
+    <string name="file_invalid">Datei ist ungültig: %s</string>
+    <plurals name="items_deleted">
+        <item quantity="one">%d Eintrag gelöscht</item>
+        <item quantity="other">%d Einträge gelöscht</item>
+    </plurals>
+    <string name="undo">Rückgängig</string>
+    <string name="pick_icon">Symbol wählen</string>
+    <string name="copy_extension">%s (Kopie)</string>
+    <string name="failed_to_archive_items">Einträge konnten nicht in die Datei geschrieben werden</string>
+    <plurals name="database_num_saved">
+        <item quantity="one">Schreibe %d Eintrag in „%s“.</item>
+        <item quantity="other">Schreibe %d Einträge in „%s“.</item>
+    </plurals>
+    <string name="database_empty">Es gibt keine Einträge, die gespeichert werden können.</string>
+    <plurals name="load_instruments">
+        <item quantity="one">Lade %d Instrument</item>
+        <item quantity="other">Lade %d Instrumente</item>
+    </plurals>
+    <plurals name="load_temperaments">
+        <item quantity="one">Lade %d Temperatur</item>
+        <item quantity="other">Lade %d Temperaturen</item>
+    </plurals>
+    <plurals name="load_temperaments_with_errors">
+        <item quantity="one">Nichts geladen: %1$d von %2$d Temperaturen hat einen Fehler. Eine Datei mit einer Temperatur öffnet sie im Editor zum Korrigieren.</item>
+        <item quantity="other">Nichts geladen: %1$d von %2$d Temperaturen haben Fehler. Eine Datei mit einer Temperatur öffnet sie im Editor zum Korrigieren.</item>
+    </plurals>
+    <plurals name="load_temperaments_skipped">
+        <item quantity="one">Lade %1$d von %2$d Temperaturen. %3$d mit einem Fehler wurde übersprungen.</item>
+        <item quantity="other">Lade %1$d von %2$d Temperaturen. %3$d mit Fehlern wurden übersprungen.</item>
+    </plurals>
+    <plurals name="load_stretch_tunings">
+        <item quantity="one">Lade %d Oktavstreckung</item>
+        <item quantity="other">Lade %d Oktavstreckungen</item>
+    </plurals>
+    <string name="replace_current_list">Aktuelle Liste ersetzen</string>
+    <string name="prepend_current_list">Vor die aktuelle Liste stellen</string>
+    <string name="append_current_list">An die aktuelle Liste anhängen</string>
+    <string name="share">Einträge teilen</string>
+    <plurals name="sharing_num_items">
+        <item quantity="one">Teile %d Einträge</item>
+        <item quantity="other">Teile %d Einträge</item>
+    </plurals>
+    <string name="load_from_disk">Einträge aus Datei laden</string>
+    <string name="save_to_disk">Einträge in Datei speichern</string>
+    <string name="prefer_flat">\u266D gegenüber \u266F bevorzugen</string>
+    <string name="viola_cgda">Bratsche</string>
+    <string name="cello_cgda">Cello</string>
+    <string name="double_bass_eadg">Kontrabass</string>
+    <!--    <string name="equal_temperament_17">Equal temperament 17</string>-->
+<!--    <string name="equal_temperament_17_desc">17 notes per octave</string>-->
+<!--    <string name="equal_temperament_17_abbr">EDO 17</string>-->
+<!--    <string name="equal_temperament_19">Equal temperament 19</string>-->
+<!--    <string name="equal_temperament_19_desc">19 notes per octave</string>-->
+<!--    <string name="equal_temperament_19_abbr">EDO 19</string>-->
+<!--    <string name="equal_temperament_22">Equal temperament 22</string>-->
+<!--    <string name="equal_temperament_22_desc">22 notes per octave</string>-->
+<!--    <string name="equal_temperament_22_abbr">EDO 22</string>-->
+<!--    <string name="equal_temperament_24">Equal temperament 24</string>-->
+<!--    <string name="equal_temperament_24_desc">Quarter tone tuning</string>-->
+<!--    <string name="equal_temperament_24_abbr">EDO 24</string>-->
+<!--    <string name="equal_temperament_27">Equal temperament 27</string>-->
+<!--    <string name="equal_temperament_27_desc">27 notes per octave</string>-->
+<!--    <string name="equal_temperament_27_abbr">EDO 27</string>-->
+<!--    <string name="equal_temperament_29">Equal temperament 29</string>-->
+<!--    <string name="equal_temperament_29_desc">29 notes per octave</string>-->
+<!--    <string name="equal_temperament_29_abbr">EDO 29</string>-->
+<!--    <string name="equal_temperament_31">Equal temperament 31</string>-->
+<!--    <string name="equal_temperament_31_desc">31 notes per octave</string>-->
+<!--    <string name="equal_temperament_31_abbr">EDO 31</string>-->
+<!--    <string name="equal_temperament_41">Equal temperament 41</string>-->
+<!--    <string name="equal_temperament_41_desc">41 notes per octave</string>-->
+<!--    <string name="equal_temperament_41_abbr">EDO 41</string>-->
+<!--    <string name="equal_temperament_53">Equal temperament 53</string>-->
+<!--    <string name="equal_temperament_53_desc">53 notes per octave</string>-->
+<!--    <string name="equal_temperament_53_abbr">EDO 53</string>-->
+    <string name="equal_temperament_x">Gleichstufige Temperatur %d</string>
+    <string name="equal_temperament_x_desc">%d Noten pro Oktave</string>
+    <string name="equal_temperament_x_abbr">EDO %d</string>
+    <string name="pythagorean_tuning">Pythagoreische Stimmung</string>
+    <string name="pythagorean_tuning_abbr">Pythagoreisch</string>
+    <string name="pure_tuning">Reine Stimmung</string>
+    <string name="pure_tuning_desc">5-Limit, asymmetrische Tonleiter</string>
+    <string name="pure_tuning_abbr">Rein</string>
+    <string name="quarter_comma_mean_tone">Mitteltönig ¼ Komma</string>
+    <string name="quarter_comma_mean_tone_desc">Reine große Terzen</string>
+    <string name="quarter_comma_mean_tone_abbr">Mitteltönig ¼ Komma</string>
+    <string name="third_comma_mean_tone">Mitteltönig ⅓ Komma</string>
+    <string name="third_comma_mean_tone_desc">Reine kleine Terzen</string>
+    <string name="third_comma_mean_tone_abbr">Mitteltönig ⅓ Komma</string>
+    <string name="fifth_comma_mean_tone">Mitteltönig ⅕ Komma</string>
+    <string name="fifth_comma_mean_tone_desc">Reine diatonische Halbtöne</string>
+    <string name="fifth_comma_mean_tone_abbr">Mitteltönig ⅕ Komma</string>
+    <string name="werckmeister_iii">Werckmeister III</string>
+    <string name="werckmeister_iii_desc">¼-Komma-Teilungen</string>
+    <string name="werckmeister_iii_abbr">Werckmeister III</string>
+    <string name="werckmeister_iv">Werckmeister IV</string>
+    <string name="werckmeister_iv_desc">⅓-Komma-Teilungen</string>
+    <string name="werckmeister_iv_abbr">Werckmeister IV</string>
+    <string name="werckmeister_v">Werckmeister V</string>
+    <string name="werckmeister_v_desc">Andere ¼-Komma-Teilungen</string>
+    <string name="werckmeister_v_abbr">Werckmeister V</string>
+    <string name="werckmeister_vi">Werckmeister VI</string>
+    <string name="werckmeister_vi_desc">Septenarius</string>
+    <string name="werckmeister_vi_abbr">Werckmeister VI</string>
+    <string name="kirnberger1">Kirnberger I</string>
+    <string name="kirnberger1_desc">Ein syntonisches Komma</string>
+    <string name="kirnberger1_abbr">Kirnberger I</string>
+    <string name="kirnberger2">Kirnberger II</string>
+    <string name="kirnberger2_desc">½-syntonisches-Komma-Teilungen</string>
+    <string name="kirnberger2_abbr">Kirnberger II</string>
+    <string name="kirnberger3">Kirnberger III</string>
+    <string name="kirnberger3_desc">¼-syntonisches-Komma-Teilungen</string>
+    <string name="kirnberger3_abbr">Kirnberger III</string>
+    <string name="neidhardt1">Neidhardt 1</string>
+    <string name="neidhardt1_desc">Für ein Dorf, 1732</string>
+    <string name="neidhardt1_abbr">Neidhardt 1</string>
+    <string name="neidhardt2">Neidhardt 2</string>
+    <string name="neidhardt2_desc">Für eine Kleinstadt, 1732</string>
+    <string name="neidhardt2_abbr">Neidhardt 2</string>
+    <string name="neidhardt3">Neidhardt 3</string>
+    <string name="neidhardt3_desc">Für eine Großstadt, 1732</string>
+    <string name="neidhardt3_abbr">Neidhardt 3</string>
+    <string name="valotti">Vallotti</string>
+    <string name="valotti_abbr">Vallotti</string>
+    <string name="young2">Young 2</string>
+    <string name="young2_abbr">Young 2</string>
+    <string name="reference_frequency">Referenzfrequenz</string>
+    <string name="frequency">Frequenz</string>
+    <string name="temperament">Temperatur</string>
+    <string name="root_note">Grundton</string>
+    <string name="test_tuning">Stimmung testen</string>
+    <string name="details">Details</string>
+    <string name="pythagorean_comma">%d\u2044%d pK</string>
+    <string name="syntonic_comma">%d\u2044%d sK</string>
+    <string name="schisma">%d\u2044%d sch</string>
+    <string name="pythagorean_comma_desc">pK: Pythagoreisches Komma, 531441\u2044524288\nsK: Syntonisches Komma, 81\u204480\nsch: Schisma, 32805\u204432768</string>
+    <string name="circle_of_fifths">Quintenzirkel</string>
+    <string name="set_default">Auf Standard zurücksetzen</string>
+    <string name="acknowledged">Verstanden</string>
+    <string name="black_night_mode">Schwarzer Hintergrund im dunklen Modus</string>
+    <string name="system_color_accents">Farbakzente vom System</string>
+    <string name="incorrect_temperament">Unpassende Temperatur!</string>
+    <string name="ok">OK</string>
+    <string name="new_temperament_requires_adapting_reference_note">Neue Temperatur erfordert Anpassung des Referenztons!</string>
+    <string name="comma_separator">,\ </string>
+    <string name="capture">Aufnahme</string>
+    <string name="capture_duration">Aufnahmedauer: %d s</string>
+    <string name="no_capture_duration">Aufnahme deaktivieren</string>
+    <string name="sa_carnatic">Sa</string>
+    <string name="notation_carnatic">Karnatisch</string>
+    <string name="notation_carnatic_description">Sa-Ri₁-Ri₂-…-Ni₂</string>
+    <string name="notation_hindustani">Hindustanisch</string>
+    <string name="notation_hindustani_description">Sa-Re₁-Re₂-…-Ni₂</string>
+    <string name="notation_byzantine">Byzantinisch</string>
+    <string name="notation_byzantine_description">Νη-Πα-Βου-…-Ζω</string>
+    <string name="helmholtz_notation">Helmholtz-Notation (C, … c\')</string>
+    <string name="extended_quarter_comma_mean_tone">Erweitert mitteltönig ¼ Komma</string>
+    <string name="extended_quarter_comma_mean_tone_desc">Reine große Terzen, 15 Noten</string>
+    <string name="extended_quarter_comma_mean_tone_abbr">Erweitert mitteltönig ¼ Komma</string>
+    <string name="sensitivity">Empfindlichkeit</string>
+    <string name="delete_items">Einträge löschen</string>
+    <string name="database_empty_share">Es gibt keine Einträge zum Teilen.</string>
+    <string name="audio_record_permission_rationale">Erlaube den Mikrofonzugriff, um mit dem Stimmen zu beginnen.</string>
+    <string name="audio_record_permission_blocked">Das Mikrofon ist für diese App ausgeschaltet. Schalte es in den Einstellungen ein, um mit dem Stimmen zu beginnen.</string>
+    <string name="audio_record_permission_first">Das Stimmgerät hört über das Mikrofon, um den Ton wahrzunehmen. Der Klang bleibt auf diesem Telefon und wird nicht gespeichert oder gesendet, es sei denn, du schaltest die Aufnahme ein.</string>
+    <string name="continue_label">Weiter</string>
+    <string name="open_app_settings">App-Einstellungen öffnen</string>
+    <string name="settings_not_found">Das Telefon hat keine Einstellungsseite, die für diese App geöffnet werden kann.</string>
+    <string name="about_no_browser_address">Es ist kein Browser installiert. Die Adresse ist %1$s.</string>
+    <string name="grant_permission">Erlauben</string>
+    <string name="wave_file_written">Wave-Datei geschrieben: %s</string>
+    <string name="failed_writing_wave_file">Wave-Datei nicht geschrieben.</string>
+    <string name="instruments">Instrumente</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="copy_">Kopieren</string>
+    <string name="delete">Löschen</string>
+    <string name="temperaments">Temperaturen</string>
+    <string name="save">Speichern</string>
+    <string name="temperament_editor">Temperatur bearbeiten</string>
+    <string name="note_number">Anzahl der Noten</string>
+    <string name="cent_str">Cent</string>
+    <string name="octave_offset">Oktavversatz</string>
+    <string name="ratio">Verhältnis</string>
+    <string name="temperament_name">Name der Temperatur</string>
+    <string name="temperament_name_taken">Eine andere Temperatur hat diesen Namen.</string>
+    <string name="temperament_abbreviation">Abkürzung</string>
+    <string name="temperament_description">Beschreibung</string>
+    <string name="decreasing_value_error">Wert muss größer als der vorherige sein.</string>
+    <string name="missing_note_name">Notenname fehlt.</string>
+    <string name="missing_value">Cent- oder Verhältniswert fehlt.</string>
+    <string name="duplicate_note_name">Doppelter Notenname.</string>
+    <string name="invalid_value">Ungültiger Wert.</string>
+    <string name="maximum_value_exceeded">Höchstwert von %d überschritten.</string>
+    <string name="edo_temperaments">Gleichstufige Temperaturen</string>
+    <string name="other_temperaments">Andere Temperaturen</string>
+    <string name="custom_temperaments">Benutzerdefinierte Temperaturen</string>
+    <string name="notation_vietnamese">Vietnamesisch</string>
+    <string name="notation_vietnamese_description">Hò-Xư-Y-…-Phan</string>
+    <string name="c_note_vietnamese">Hò</string>
+    <string name="d_note_vietnamese">Xư</string>
+    <string name="e_note_vietnamese">Y</string>
+    <string name="f_note_vietnamese">Xang</string>
+    <string name="g_note_vietnamese">Xê</string>
+    <string name="a_note_vietnamese">Công</string>
+    <string name="b_note_vietnamese">Phan</string>
+    <string name="use_default">Standard verwenden</string>
+    <string name="detect_frequency">Frequenz erkennen</string>
+    <string name="stretch">Streckung</string>
+    <string name="stretch_tuning">Oktavstreckung</string>
+    <string name="no_stretch_tuning">Keine Oktavstreckung</string>
+    <string name="stretch_tuning_off">Oktavstreckung ist ausgeschaltet.</string>
+    <string name="railsback">Railsback</string>
+    <string name="railsback_description">Railsback-Daten (Durchschnitt)</string>
+    <string name="name">Name</string>
+    <string name="description">Beschreibung</string>
+    <string name="stretch_tuning_editor">Oktavstreckung bearbeiten</string>
+    <string name="stretch_tuning_info">Info zur Oktavstreckung</string>
+    <string name="stretched_frequency">Gestreckte Frequenz</string>
+    <string name="input_is_no_number">Eingabe ist keine gültige Zahl.</string>
+    <string name="frequency_out_of_range">Gib für diese Note eine Frequenz zwischen %1$s und %2$s Hz ein.</string>
+    <string name="value_must_be_larger_zero">Wert muss größer als null sein.</string>
+    <string name="cent_symbol">¢</string>
+    <string name="cent_2f">%+.2f ¢</string>
+    <string name="hertz_2f">%.2f Hz</string>
+    <string name="stretched_frequencies_must_be_strictly_increasing">Gestreckte Frequenzen müssen streng ansteigen (vorheriger Wert: %1$.2f Hz, dieser Wert: %2$.2f Hz).</string>
+    <string name="octave_notation_scientific">Wissenschaftlich</string>
+    <string name="octave_notation_scientific_description">… C¹ C² C³ C⁴ …</string>
+    <string name="octave_notation_helmholtz">Helmholtz</string>
+    <string name="octave_notation_helmholtz_description">… C, C c c\' …</string>
+    <string name="octave_notation_helmholtz_numbered">Helmholtz nummeriert</string>
+    <string name="octave_notation_helmholtz_numbered_description">… C₁ C c c¹ …</string>
+    <string name="octave_representation">Oktavdarstellung</string>
+
+    <!-- ============================================================ -->
+    <!-- About dialog: the donation row under the licence -->
+
+    <!-- The donation link label, beside a drawing of a llama. A fixed phrase: a verb and an object, so the reader knows what pressing it does -->
+    <string name="about_privacy_title">Datenschutz</string>
+    <string name="about_privacy_text">Das Mikrofon wird nur verwendet, solange ein Stimmgerät, der Instrumenteneditor oder die Schaltfläche „Erkennen“ für den Referenzton geöffnet ist. Der Klang wird beim Eintreffen auf die Tonhöhe analysiert und nicht gespeichert.\n\nWenn du die optionale Aufnahme einschaltest, werden die letzten Sekunden im Speicher gehalten und nur dort gespeichert, wo du es wählst.\n\nDas Metronom verwendet das Mikrofon nicht.\n\nDeine Einstellungen, Instrumente, Temperaturen und gespeicherten Tempi bleiben auf diesem Telefon. Die App hat keinen Internetzugang, daher wird nichts irgendwohin gesendet und nichts über dich gesammelt.\n\nEs gibt keine Werbung, keine Analysen und kein Tracking. Sicherungen, Exporte und „Aus Datei laden“ laufen nur über die Dateiauswahl des Telefons oder Cabinet, wenn es installiert ist, und nur wenn du es anstößt. Wenn Home installiert ist, fragt die App Home, ob der dunkle Modus aktiv ist, und sendet ihm nichts. „Lamas füttern“ unter „Über“ öffnet nur dann eine Spenden-Seite (square.link) in deinem Browser, wenn du darauf tippst. Die App sendet dorthin nichts; wenn du spendest, wird die Zahlung auf dieser Seite von Square abgewickelt, nicht von dieser App.</string>
+    <string name="about_terms_title">Bedingungen</string>
+    <string name="about_terms_text">Diese App ist freie Software unter der GNU General Public License v3 oder später. Sie kommt ohne Gewährleistung: Nutzung auf eigene Gefahr. Eine Spende über „Lamas füttern“ ist freiwillig und schaltet nichts frei: Die App ist mit oder ohne Spende dieselbe.</string>
+    <string name="about_feed_the_llamas">Lamas füttern</string>
+    <!-- Toast when the donation link cannot be opened -->
+
+    <!-- ============================================================ -->
+    <!-- Icon descriptions, read aloud by a screen reader and never shown on screen.
+         They are lower case in English; follow your language's own habit -->
+
+    <!-- Top bar, on every screen -->
+    <!-- Leaves a screen or a selection (verb) -->
+    <string name="cd_close">schließen</string>
+    <!-- Goes back to the previous screen (verb) -->
+    <string name="cd_back">zurück</string>
+    <!-- Opens the settings screen (noun) -->
+    <string name="cd_settings">Einstellungen</string>
+
+    <!-- Lists of instruments, temperaments and stretch tunings -->
+    <!-- The three-dot button that opens a list's menu (noun) -->
+    <string name="cd_menu">Menü</string>
+    <!-- Menu entries. All verbs, except details (noun): it shows more about an item -->
+    <string name="cd_delete">löschen</string>
+    <string name="cd_share">teilen</string>
+    <!-- Save items to a file (verb) -->
+    <string name="cd_archive">archivieren</string>
+    <!-- Load items from a file (verb) -->
+    <string name="cd_unarchive">dearchivieren</string>
+    <string name="cd_copy">kopieren</string>
+    <string name="cd_details">Details</string>
+    <string name="cd_edit">bearbeiten</string>
+    <!-- The arrow on a list section: fold it shut, or open it out (verbs) -->
+    <string name="cd_collapse">einklappen</string>
+    <string name="cd_expand">ausklappen</string>
+    <!-- Arrows that move the selected item one place up or down the list (verbs) -->
+    <string name="cd_move_up">nach oben verschieben</string>
+    <string name="cd_move_down">nach unten verschieben</string>
+    <!-- Beside "Use default": go back to the default choice (verb) -->
+    <string name="cd_reset">zurücksetzen</string>
+    <!-- The + button on each list (verb phrases or noun phrases, whichever reads naturally as a button) -->
+    <string name="cd_create_new_instrument">neues Instrument erstellen</string>
+    <string name="cd_new_temperament">neue Temperatur</string>
+    <string name="cd_new_stretch_tuning">neue Oktavstreckung</string>
+
+    <!-- Editors -->
+    <!-- Empties the instrument name field (verb). On the tuner it is also the cross on a
+         held note, which lets the note go (verb) -->
+    <string name="cd_clear">leeren</string>
+    <!-- Empties a text field in the temperament and stretch tuning editors (verb) -->
+    <string name="cd_clear_text">Text leeren</string>
+    <!-- Adds a line to the stretch tuning table (verb) -->
+    <string name="cd_add">hinzufügen</string>
+    <!-- The padlock on a note that is held as the tuning target, not picked automatically (adjective) -->
+    <string name="cd_locked">gesperrt</string>
+
+    <!-- Tuning -->
+    <!-- The microphone button in scientific mode that writes the captured sound to a file (verb) -->
+    <string name="cd_record">aufnehmen</string>
+    <!-- In the reference note dialog: stop listening for the frequency to use as reference -->
+    <string name="cd_stop_frequency_detection">Frequenzerkennung stoppen</string>
+
+    <!-- About: Back out of a page of its own -->
+    <!-- Licences page, reached from About -->
+    <string name="licences_title">Lizenzen</string>
+    <string name="licences_back">Zurück</string>
+    <string name="licences_source_head">Quellcode</string>
+    <string name="licences_no_text">%s benötigt hier keinen Lizenztext.</string>
+    <string name="licences_licence">Tuner ist freie Software unter der GNU General Public License, Version 3 oder später, wie die App, von der er abgespalten wurde. Copyright wander wildwood, und Michael Moessner für die Teile, die von ihm stammen.</string>
+    <string name="licences_full_head">Vollständige Texte</string>
+    <string name="licences_full_gpl">GNU General Public License v3 (Volltext)</string>
+    <string name="licences_full_apache">Apache License 2.0 (Volltext)</string>
+    <string name="licences_full_ofl">SIL Open Font License 1.1 (Volltext)</string>
+    <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
+    <string name="about_write_to">Schreib an %1$s</string>
+    <string name="about_no_mail_app">Es ist keine E-Mail-App installiert. Die Adresse ist %1$s.</string>
+    <!-- shared-about: what a screen reader says for an About drawer, the heading passed in -->
+    <string name="about_open_drawer">%1$s öffnen</string>
+    <string name="about_close_drawer">%1$s schließen</string>
+    <string name="about_contact_head">Kontakt</string>
+    <string name="about_links_head">Links</string>
+    <string name="privacy_who_title">Wer wir sind</string>
+    <string name="privacy_who">Diese App wird von wander wildwood entwickelt, einem unabhängigen Entwickler: eine Person, kein Unternehmen. Damit ist wander wildwood der Verantwortliche für alles, was die App selbst verarbeitet, und das ist sehr wenig: Was du eingibst, bleibt auf diesem Telefon, sofern du es nicht selbst irgendwohin sendest, und beim Entwickler kommt nichts an.</string>
+    <string name="privacy_contact_title">So erreichst du uns</string>
+    <string name="privacy_contact">Schreib an email@wanderthe.dev, zu deinen Daten oder allem anderen.</string>
+    <string name="privacy_rights_title">Deine Rechte</string>
+    <string name="privacy_rights">Nach der DSGVO kannst du Einsicht in die über dich gespeicherten Daten verlangen, ihre Berichtigung oder Löschung, die Einschränkung oder den Widerspruch gegen ihre Verwendung, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Datenschutzbehörde beschweren. Da die App das, was sie speichert, nur auf deinem Telefon hält, kannst du das meiste selbst tun: deine Instrumente und Temperaturen in der App löschen oder teilen, jede Einstellung mit „Alle Einstellungen zurücksetzen“ zurückversetzen, die App-Daten in Androids Einstellungen löschen oder die App deinstallieren.</string>
+    <string name="privacy_basis_title">Rechtsgrundlage und Speicherdauer</string>
+    <string name="privacy_basis">Die App liefert dem Entwickler keine personenbezogenen Daten, daher benötigt der Entwickler dafür nach der DSGVO keine Rechtsgrundlage. Was die App auf diesem Telefon tut, tut sie für dich und für deine eigene Nutzung.</string>
+    <string name="privacy_kept">Was die App auf diesem Telefon speichert, bleibt, bis du es löschst, die App-Daten in Androids Einstellungen löschst oder die App deinstallierst. Was außerhalb der App gespeichert, geteilt oder synchronisiert wird, bleibt dort, bis es dort entfernt wird.</string>
+    <string name="legal_updated">Zuletzt aktualisiert am 29. Dezember 2026.</string>
+    <!-- /shared-about -->
+    <!-- Metronome: a screen of its own, opened from the tuner's top bar -->
+    <string name="metronome">Metronom</string>
+    <string name="cd_metronome">Metronom</string>
+    <string name="metronome_bpm">bpm</string>
+    <string name="metronome_bpm_description">%1$d Schläge pro Minute; tippen, um ein Tempo einzugeben</string>
+    <string name="metronome_tempo">Tempo</string>
+    <!-- What a screen reader says for the − and + beside the beats in a bar -->
+    <string name="cd_fewer_beats">Weniger Schläge pro Takt</string>
+    <string name="cd_more_beats">Mehr Schläge pro Takt</string>
+    <string name="metronome_bpm_range">%1$d bis %2$d Schläge pro Minute</string>
+    <string name="metronome_beats_in_a_bar">Schläge pro Takt</string>
+    <string name="metronome_accent">Ersten Schlag betonen</string>
+    <string name="metronome_subdivision">Zwischen den Schlägen</string>
+    <string name="metronome_subdivision_none">Nichts</string>
+    <string name="metronome_subdivision_eighths">Achtel</string>
+    <string name="metronome_subdivision_triplets">Triolen</string>
+    <string name="metronome_subdivision_sixteenths">Sechzehntel</string>
+    <string name="metronome_sound">Klick</string>
+    <string name="metronome_sound_woodblock">Holzblock</string>
+    <string name="metronome_sound_claves">Claves</string>
+    <string name="metronome_sound_sticks">Sticks</string>
+    <string name="metronome_sound_hihat">Hi-Hat</string>
+    <string name="metronome_sound_drum">Bass Drum</string>
+    <string name="metronome_saved_tempos">Gespeicherte Tempi</string>
+    <string name="metronome_tap">Tippen</string>
+    <string name="metronome_start">Start</string>
+    <string name="metronome_stop">Stopp</string>
+    <string name="metronome_cancel">Abbrechen</string>
+    <!-- Under the beat rings when beats come faster than twice a second: the e-ink panel is not asked to keep up -->
+    <string name="metronome_could_not_play">Das Telefon wollte die Klicks nicht abspielen, daher hat das Metronom angehalten. Drücke Start, um es erneut zu versuchen.</string>
+    <string name="metronome_too_quick_to_show">Schläge werden bis 120 bpm angezeigt</string>
+    <string name="metronome_playing">Metronom läuft</string>
+    <string name="metronome_notification_text">%1$d bpm, %2$d Schläge pro Takt</string>
+    <string name="metronome_save_current">Aktuelles Tempo speichern</string>
+    <string name="metronome_nothing_saved">Noch nichts gespeichert.</string>
+    <string name="metronome_preset_summary">%1$d bpm, %2$d Schläge</string>
+    <string name="metronome_name_tempo">Dieses Tempo benennen</string>
+    <string name="metronome_delete_armed">Löschen — erneut tippen</string>
+    <string name="settings_dark">Dunkler Modus</string>
+    <string name="page_arrow_previous">Vorherige Seite</string>
+    <string name="page_arrow_next">Nächste Seite</string>
+    <!-- Transposing keys, 18 Dec 2026. -->
+    <string name="read_in_key">Chromatisch liest in</string>
+    <string name="key_c">C</string>
+    <string name="key_b_flat">B♭</string>
+    <string name="key_e_flat">Es</string>
+    <string name="key_f">F</string>
+    <string name="key_c_choice">C · Kammerton</string>
+    <string name="key_b_flat_choice">B♭ · Klarinette, Trompete</string>
+    <string name="key_e_flat_choice">Es · Altsaxofon</string>
+    <string name="key_f_choice">F · Waldhorn</string>
+    <string name="readout_written_in">in %1$s · klingt\u0020</string>
+    <!-- The note to tune against, 18 Dec 2026. -->
+    <string name="tone_sounding">klingend</string>
+    <string name="tone_tap_to_stop">tippen zum Stoppen · das Stimmgerät hört nicht zu</string>
+    <!-- Tunings added 18 Dec 2026; written by gen_tunings.py with MoreTunings.kt. -->
+    <string name="instrument_mandolin">Mandoline</string>
+    <string name="instrument_lap_steel">Lap Steel</string>
+    <string name="tuning_needs_lighter_strings">leichtere Saiten ·\u0020</string>
+    <string name="tuning_family_standard_and_lower">Standard und tiefer</string>
+    <string name="tuning_family_drop">Drop</string>
+    <string name="tuning_family_open_major">Open-Dur</string>
+    <string name="tuning_family_open_minor">Open-Moll</string>
+    <string name="tuning_family_folk_and_modal">Folk und modal</string>
+    <string name="tuning_family_slack_key">Slack-Key</string>
+    <string name="tuning_family_odd_and_famous">Ungewöhnlich und berühmt</string>
+    <string name="tuning_guitar_1_5_steps_down">Gitarre, 1½ Schritte tiefer</string>
+    <string name="tuning_guitar_2_steps_down">Gitarre, 2 Schritte tiefer</string>
+    <string name="tuning_guitar_b_standard">Gitarre, B-Standard</string>
+    <string name="tuning_guitar_a_standard">Gitarre, A-Standard</string>
+    <string name="tuning_guitar_half_step_up">Gitarre, einen Halbton höher</string>
+    <string name="tuning_guitar_double_drop_d">Gitarre, Double Drop D</string>
+    <string name="tuning_guitar_drop_d_flat">Gitarre, Drop D♭</string>
+    <string name="tuning_guitar_drop_c">Gitarre, Drop C</string>
+    <string name="tuning_guitar_drop_b">Gitarre, Drop B</string>
+    <string name="tuning_guitar_drop_b_flat">Gitarre, Drop B♭</string>
+    <string name="tuning_guitar_drop_a">Gitarre, Drop A</string>
+    <string name="tuning_guitar_open_a">Gitarre, Open A</string>
+    <string name="tuning_guitar_open_c">Gitarre, Open C</string>
+    <string name="tuning_guitar_open_f">Gitarre, Open F</string>
+    <string name="tuning_guitar_open_b">Gitarre, Open B</string>
+    <string name="tuning_guitar_dobro_g">Gitarre, Dobro G</string>
+    <string name="tuning_guitar_open_d_minor">Gitarre, Open D-Moll</string>
+    <string name="tuning_guitar_open_e_minor">Gitarre, Open E-Moll</string>
+    <string name="tuning_guitar_open_g_minor">Gitarre, Open G-Moll</string>
+    <string name="tuning_guitar_open_a_minor">Gitarre, Open A-Moll</string>
+    <string name="tuning_guitar_open_c_minor">Gitarre, Open C-Moll</string>
+    <string name="tuning_guitar_daddad">Gitarre, DADDAD</string>
+    <string name="tuning_guitar_dadead">Gitarre, DADEAD</string>
+    <string name="tuning_guitar_gsus4">Gitarre, Gsus4</string>
+    <string name="tuning_guitar_csus2">Gitarre, Csus2</string>
+    <string name="tuning_guitar_orkney">Gitarre, Orkney</string>
+    <string name="tuning_guitar_open_page">Gitarre, Open Page</string>
+    <string name="tuning_guitar_lute">Gitarre, Laute</string>
+    <string name="tuning_guitar_taro_patch">Gitarre, Taro Patch</string>
+    <string name="tuning_guitar_g_wahine">Gitarre, G Wahine</string>
+    <string name="tuning_guitar_d_wahine">Gitarre, D Wahine</string>
+    <string name="tuning_guitar_c_wahine">Gitarre, C Wahine</string>
+    <string name="tuning_guitar_f_wahine">Gitarre, F Wahine</string>
+    <string name="tuning_guitar_c_mauna_loa">Gitarre, C Mauna Loa</string>
+    <string name="tuning_guitar_old_mauna_loa">Gitarre, Old Mauna Loa</string>
+    <string name="tuning_guitar_attas_c">Gitarre, Atta\'s C</string>
+    <string name="tuning_guitar_c6">Gitarre, C6</string>
+    <string name="tuning_guitar_double_slack_f">Gitarre, Double Slack F</string>
+    <string name="tuning_guitar_nashville">Gitarre, Nashville</string>
+    <string name="tuning_guitar_iris">Gitarre, Iris</string>
+    <string name="tuning_guitar_pink_moon">Gitarre, Pink Moon</string>
+    <string name="tuning_guitar_bron_yr_aur">Gitarre, Bron-Yr-Aur</string>
+    <string name="tuning_guitar_facgce">Gitarre, FACGCE</string>
+    <string name="tuning_guitar_drakes_drone">Gitarre, Drake\'s Drone</string>
+    <string name="tuning_guitar_ostrich_e">Gitarre, Ostrich E</string>
+    <string name="tuning_guitar_ostrich_d">Gitarre, Ostrich D</string>
+    <string name="tuning_guitar_all_fourths">Gitarre, alle Quarten</string>
+    <string name="tuning_guitar_new_standard">Gitarre, New Standard</string>
+    <string name="tuning_guitar_all_fifths">Gitarre, alle Quinten</string>
+    <string name="tuning_guitar_major_thirds">Gitarre, große Terzen</string>
+    <string name="tuning_bass_drop_d">Bass, Drop D</string>
+    <string name="tuning_bass_half_step_down">Bass, einen Halbton tiefer</string>
+    <string name="tuning_bass_whole_step_down">Bass, einen Ganzton tiefer</string>
+    <string name="tuning_6_string_bass">6-saitiger Bass</string>
+    <string name="tuning_ukulele_low_g">Ukulele, Low G</string>
+    <string name="tuning_ukulele_baritone">Ukulele, Bariton</string>
+    <string name="tuning_ukulele_d_tuning">Ukulele, D-Stimmung</string>
+    <string name="tuning_ukulele_slack_key">Ukulele, Slack-Key</string>
+    <string name="tuning_violin_cross_a">Violine, Cross A</string>
+    <string name="tuning_violin_cross_g">Violine, Cross G</string>
+    <string name="tuning_violin_calico">Violine, Calico</string>
+    <string name="tuning_double_bass_solo">Kontrabass, Solo</string>
+    <string name="tuning_double_bass_fifths">Kontrabass, Quinten</string>
+    <string name="tuning_double_bass_five_string">Kontrabass, fünf Saiten</string>
+    <string name="tuning_banjo_tenor">Banjo, Tenor</string>
+    <string name="tuning_banjo_plectrum">Banjo, Plektrum</string>
+    <string name="tuning_mandolin">Mandoline</string>
+    <string name="tuning_mandolin_cross_g">Mandoline, Cross G</string>
+    <string name="tuning_mandolin_open_g">Mandoline, Open G</string>
+    <string name="tuning_mandolin_mandola">Mandoline, Mandola</string>
+    <string name="tuning_mandolin_octave_mandolin">Mandoline, Oktavmandoline</string>
+    <string name="tuning_lap_steel_c6">Lap Steel, C6</string>
+    <string name="tuning_lap_steel_open_e">Lap Steel, Open E</string>
+    <string name="tuning_lap_steel_open_d">Lap Steel, Open D</string>
+    <string name="tuning_lap_steel_open_g">Lap Steel, Open G</string>
+    <string name="tuning_lap_steel_open_a">Lap Steel, Open A</string>
+    <string name="tuning_lap_steel_a6">Lap Steel, A6</string>
+    <string name="tuning_lap_steel_c6_eight_string">Lap Steel, C6 acht Saiten</string>
+    <!-- end of the added tunings -->
+</resources>
